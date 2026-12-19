@@ -1,0 +1,139 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --bg-dark: #0F0F0F;
+    --bg-surface: #1A1A1A;
+    --bg-surface-alt: #242424;
+    --text-primary: #FFFFFF;
+    --text-secondary: rgba(255, 255, 255, 0.5);
+    --border-color: #333333;
+  }
+
+  :root.light {
+    --bg-dark: #F5F5F5;
+    --bg-surface: #FFFFFF;
+    --bg-surface-alt: #EFEFEF;
+    --text-primary: #1A1A1A;
+    --text-secondary: rgba(0, 0, 0, 0.5);
+    --border-color: #E2E2E2;
+  }
+
+  * { box-sizing: border-box; }
+  body { 
+    background-color: var(--bg-dark);
+    color: var(--text-primary);
+    @apply font-sans antialiased transition-colors duration-200; 
+  }
+  ::-webkit-scrollbar { width: 5px; height: 5px; }
+  ::-webkit-scrollbar-track { background: var(--bg-surface); }
+  ::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: #444; }
+}
+
+@layer components {
+  /* Cards */
+  .card { 
+    background-color: var(--bg-surface);
+    @apply rounded-xl border;
+    border-color: var(--border-color);
+  }
+  .card-raised { 
+    background-color: var(--bg-surface-alt);
+    @apply rounded-xl border;
+    border-color: var(--border-color);
+  }
+
+  /* Nav */
+  .nav-link {
+    @apply flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium
+           transition-all duration-150 hover:bg-opacity-80 cursor-pointer;
+    color: var(--text-secondary);
+  }
+  .nav-link:hover {
+    color: var(--text-primary);
+    background-color: var(--bg-surface-alt);
+  }
+  .nav-link.active { @apply text-brand bg-brand/10; }
+
+  /* Table */
+  .tbl-head { 
+    @apply text-left px-4 py-3 text-[11px] font-semibold uppercase tracking-widest; 
+    color: var(--text-secondary);
+  }
+  .tbl-cell { 
+    @apply px-4 py-3 text-sm;
+    color: var(--text-primary);
+    opacity: 0.8;
+  }
+  .tbl-row  { 
+    @apply border-b transition-colors; 
+    border-color: var(--border-color);
+  }
+  .tbl-row:hover {
+    background-color: var(--bg-surface-alt);
+  }
+
+  /* Buttons */
+  .btn-primary { @apply px-4 py-2 rounded-lg bg-brand text-black font-bold text-sm hover:bg-brand-light transition-colors disabled:opacity-50; }
+  .btn-ghost   { 
+    @apply px-4 py-2 rounded-lg border text-sm font-medium transition-colors;
+    background-color: var(--bg-surface-alt);
+    border-color: var(--border-color);
+    color: var(--text-primary);
+  }
+  .btn-ghost:hover {
+    @apply brightness-110;
+  }
+  .btn-danger  { @apply px-4 py-2 rounded-lg bg-red-500/15 border border-red-500/20 text-red-400 text-sm font-semibold hover:bg-red-500/25 transition-colors; }
+
+  /* Input */
+  .input {
+    @apply w-full px-3 py-2.5 rounded-lg border text-sm transition-all;
+    background-color: var(--bg-surface-alt);
+    border-color: var(--border-color);
+    color: var(--text-primary);
+  }
+  .input::placeholder {
+    color: var(--text-secondary);
+    opacity: 0.5;
+  }
+  .input:focus {
+    @apply outline-none ring-1 ring-brand/50 border-brand/50;
+  }
+
+  /* Stat card */
+  .stat-card { 
+    @apply card p-5 transition-colors; 
+  }
+  .stat-card:hover {
+    @apply brightness-105;
+  }
+
+  /* Skeleton */
+  .skeleton {
+    background: linear-gradient(90deg, var(--bg-surface) 25%, var(--bg-surface-alt) 50%, var(--bg-surface) 75%);
+    background-size: 200% 100%;
+    @apply animate-shimmer rounded;
+  }
+
+
+  /* Pulse dot */
+  .live-dot { @apply inline-block w-2 h-2 rounded-full bg-green-400; animation: pulse-ring 2s infinite; }
+}
+
+@keyframes pulse-ring {
+  0%   { box-shadow: 0 0 0 0 rgba(74,222,128,0.4); }
+  70%  { box-shadow: 0 0 0 6px rgba(74,222,128,0); }
+  100% { box-shadow: 0 0 0 0 rgba(74,222,128,0); }
+}
+
+/* Auth page radial glow */
+.auth-bg {
+  background:
+    radial-gradient(ellipse 55% 45% at 15% 50%, rgba(255,215,0,0.07) 0%, transparent 70%),
+    radial-gradient(ellipse 45% 55% at 85% 50%, rgba(255,215,0,0.04) 0%, transparent 70%),
+    #0F0F0F;
+}

@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en-ZA">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>I’ll Do It · Artwork & motion</title>
+<link rel="icon" href="assets/svg/brand-mark.svg">
+<style>
+@font-face{font-family:DM;src:url(assets/fonts/400Regular.ttf);font-weight:400}
+@font-face{font-family:DM;src:url(assets/fonts/800ExtraBold.ttf);font-weight:800}
+*{box-sizing:border-box}
+body{margin:auto;max-width:1180px;padding:0 5vw 60px;background:#fafaf7;color:#191c21;font:16px/1.5 DM,sans-serif}
+header,.line,nav,.exports{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,.line{justify-content:space-between}
+header{padding:28px 0}header img{width:141px}
+header a,.exports a{color:inherit;text-underline-offset:4px;font-size:14px}
+.hero{background:#ffce39;border-radius:32px;position:relative;overflow:hidden;padding:44px 5%}
+.hero img{position:absolute;height:98%;bottom:0;right:3%;max-width:43%;object-fit:contain;object-position:bottom}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(32px,5.5vw,76px);letter-spacing:-.065em;line-height:.98;margin:14px 0 26px}
+h2{font-size:28px;letter-spacing:-1px;margin:30px 0 14px}
+h3{font-size:19px;letter-spacing:-.5px}
+small,button,a,strong{font-weight:800}small{font-size:12px;letter-spacing:1.4px}
+button,.cta{background:white;border:1px solid #e6e6e1;padding:12px 18px;border-radius:36px;color:#191c21;cursor:pointer;font:800 14px DM,sans-serif}
+.cta,button[aria-pressed=true]{background:#191c21;color:white;border-color:#191c21}
+button:hover{box-shadow:0 0 0 2px #191c21}button:active{transform:scale(.98)}
+.demo{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px}
+.panel,article{border-radius:22px;background:white;padding:20px;border:1px solid #e6e6e1}
+.panel p{font-size:14px;color:#565d62;margin:6px 0 12px}
+.panel img{width:76px;height:64px}
+.panel .line{flex-wrap:nowrap}
+.track{height:7px;border-radius:5px;background:#eeefeb;margin:20px 0;overflow:hidden}
+#bar{width:33.33%;height:100%;background:#14674b;transition:width .22s}
+#bookmark{min-width:48px;height:48px;display:grid;place-items:center;padding:0}
+#bookmark[aria-pressed=true]{background:#fff1bd;color:#191c21}
+#bookmark[aria-pressed=true] svg{fill:#ffce39}
+nav{margin-bottom:18px;gap:8px}
+#sheet{display:grid;grid-template-columns:repeat(auto-fill,minmax(176px,1fr));gap:12px}
+article{padding:10px}
+article div:first-child{height:135px;display:grid;place-items:center;border-radius:15px}
+article img{width:80%;height:105px;object-fit:contain}
+.exports{justify-content:space-between;gap:8px;padding:12px 6px 4px}
+.exports strong{font-size:14px;flex:auto}.exports a{font-size:12px}
+footer{margin-top:30px;color:#626871;font-size:14px}
+details{margin:24px 0}summary{font-weight:800;cursor:pointer;padding:10px 0}
+.screens{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.screens img{width:100%;border:1px solid #e6e6e1;border-radius:18px;display:block}
+.screens a{color:inherit;text-underline-offset:4px;font-size:14px;text-align:center}
+@media(prefers-reduced-motion:no-preference){
+  @keyframes pop{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+  @keyframes enter{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+  .pop{animation:pop .24s ease-out}
+  article,.hero img{animation:enter .23s ease-out backwards;animation-delay:var(--delay)}
+}
+@media(prefers-reduced-motion:reduce){#bar{transition:none}}
+@media(max-width:680px){.demo{grid-template-columns:1fr}.hero{padding:26px 18px}.hero img{right:0}header img{width:120px}#sheet{grid-template-columns:1fr 1fr}.exports strong{flex-basis:100%}nav button{padding:12px}.panel{padding:16px}}
+</style>
+<header><img src="assets/svg/brand-wordmark.svg" alt="I’ll Do It"><a href="ILLDOIT_DESIGN_SYSTEM.md">Design guide ↗</a></header>
+<main>
+<section class="hero">
+  <small>MARKETPLACE / 01</small>
+  <h1>Artwork<br>&amp; motion.</h1>
+  <button class="cta" onclick="document.querySelector('nav').scrollIntoView()">Browse assets ↓</button>
+  <img alt="" src="assets/svg/scene-welcome.svg">
+</section>
+<div class="demo">
+  <section class="panel">
+    <div class="line"><div><small>01 / SAVE</small><h3>Design a bakery logo</h3></div>
+    <button id="bookmark" aria-label="Bookmark sample job" aria-pressed="false"><svg width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linejoin="round" fill="none"><path d="M5 21V5q0-2 2-2h10q2 0 2 2v16l-7-5Z"/></svg></button></div>
+    <p id="saved" aria-live="polite">Tap the bookmark to save this example.</p>
+    <div class="line"><img src="assets/svg/category-design.svg" alt=""><strong>R1 200 · Remote</strong></div>
+  </section>
+  <section class="panel">
+    <div class="line"><div><small>02 / BOOKING PREVIEW</small><h3 id="state" aria-live="polite">Choose a service</h3></div><img id="stage" src="assets/svg/scene-orders.svg" alt=""></div>
+    <div class="track"><div id="bar"></div></div>
+    <button class="cta" id="next">Review booking →</button>
+  </section>
+</div>
+<details>
+<summary>See the mobile screens and shareable job card</summary>
+<div class="screens">
+  <a href="previews/jobs.png"><img alt="" src="previews/jobs.png">Jobs</a>
+  <a href="previews/share.png"><img alt="" src="previews/share.png">Share options</a>
+  <a href="previews/job-card.png"><img alt="" src="previews/job-card.png">Exported job card</a>
+  <a href="previews/services.png"><img alt="" src="previews/services.png">Services</a>
+  <a href="previews/sign-in.png"><img alt="" src="previews/sign-in.png">Sign in</a>
+  <a href="previews/orders.png"><img alt="" src="previews/orders.png">Orders</a>
+</div>
+</details>
+<h2>Asset library</h2>
+<nav aria-label="Asset families"></nav>
+<section id="sheet"></section>
+<footer>DM Sans · South Africa · Select SVG for a vector file or PNG for a raster export. Examples run locally and use your device’s motion preference.</footer>
+</main>
+<script src="assets/manifest.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+function pop(el){el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop')}
+$('bookmark').onclick=function(){
+ const saved=this.getAttribute('aria-pressed')!=='true';
+ this.setAttribute('aria-pressed',String(saved));pop(this.firstElementChild);
+ $('saved').textContent=saved?'Saved to your sample jobs.':'Tap the bookmark to save this example.';
+};
+let step=0;
+$('next').onclick=function(){
+ step=(step+1)%3;
+ $('stage').src='assets/svg/scene-'+['orders','access','complete'][step]+'.svg';
+ $('bar').style.width=((step+1)*100/3)+'%';
+ $('state').textContent=['Choose a service','Review the amount','Booking confirmed'][step];
+ this.textContent=['Review booking →','Simulate approval →','Replay ↻'][step];
+ pop($('stage'));
+};
+const {groups,palette}=window.artwork;
+const nav=document.querySelector('nav');
+const titles={brand:'Brand',category:'Categories',symbol:'Symbols',scene:'Illustrations'};
+const items=Object.entries(groups).flatMap(([group,names])=>names.map(name=>({name,group})));
+function draw(tab){
+ for(const b of nav.children)b.setAttribute('aria-pressed',String(b.dataset.tab===tab));
+ $('sheet').innerHTML=items.filter(x=>tab==='all'||x.group===tab).map(({name,group},i)=>{
+   const id=group+'-'+name;
+   const tint=name==='inverse'?'#191C21':palette[name]||'#f5f5f0';
+   return '<article style="--delay:'+Math.min(i,5)*35+'ms"><div style="background:'+tint+'"><img alt="" src="assets/svg/'+id+'.svg"></div><div class="exports"><strong>'+name[0].toUpperCase()+name.slice(1)+'</strong>'+['svg','png'].map(ext=>'<a download aria-label="Download '+name+' '+ext+'" href="assets/'+ext+'/'+id+'.'+ext+'">'+ext.toUpperCase()+'</a>').join('')+'</div></article>';
+ }).join('');
+}
+for(const [tab,label] of Object.entries({all:'All ('+items.length+')',...titles})){
+ const b=document.createElement('button');b.dataset.tab=tab;b.textContent=label;b.onclick=()=>draw(tab);nav.append(b);
+}
+draw('all');
+</script>
+</html>

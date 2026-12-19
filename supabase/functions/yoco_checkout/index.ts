@@ -1,149 +1,83 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-export default async (req: Request) => {
-  // Handle CORS
-  if (req.method === 'OPTIONS') {
-    return new Response('ok', { headers: { 'Access-Control-Allow-Origin': '*' } });
-  }
+const headers = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Cache-Control": "no-store",
+};
+const reply = (body: object, status = 200) => Response.json(body, { status, headers });
 
-  if (req.method !== 'POST') {
-    return new Response(JSON.stringify({ error: 'Method not allowed' }), {
-      status: 405,
-      headers: { 'content-type': 'application/json', 'Access-Control-Allow-Origin': '*' },
-    });
+Deno.serve(async req => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers });
+  if (req.method !== "POST") return reply({ error: "POST required" }, 405);
+  const url = Deno.env.get("SUPABASE_URL")!;
+  const key = Deno.env.get("YOCO_SECRET_KEY");
+  const mode = Deno.env.get("YOCO_MODE");
+  if (!key || !Deno.env.get("YOCO_WEBHOOK_SECRET") || (mode !== "live" && mode !== "test")) {
+    return reply({ error: "Checkout is unavailable" }, 503);
   }
-
   try {
-    const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
-    const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
-    const supabase = createClient(supabaseUrl, supabaseServiceKey);
-
-    const authHeader = req.headers.get('Authorization')!;
-    const userClient = createClient(supabaseUrl, Deno.env.get('SUPABASE_ANON_KEY')!, {
-      global: { headers: { Authorization: authHeader } },
-    });
-    const { data: { user }, error: authError } = await userClient.auth.getUser();
-
-    if (authError || !user) {
-      return new Response(JSON.stringify({ error: 'Unauthorized' }), {
-        status: 401,
-        headers: { 'content-type': 'application/json', 'Access-Control-Allow-Origin': '*' },
-      });
-    }
-
+    const db = createClient(url, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+    const token = req.headers.get("authorization")?.replace(/^Bearer /i, "");
+    if (!token) return reply({ error: "Sign in first" }, 401);
+    const { data: { user }, error } = await db.auth.getUser(token);
+    if (error || !user) return reply({ error: "Sign in first" }, 401);
     const body = await req.json();
     const amount = Number(body.amount);
-    const currency = body.currency || 'ZAR';
-    const clientReference = body.reference; // Reference from client
-    const description = body.description || 'Cash In';
+    const cents = Math.round(amount * 100);
+    if (!Number.isSafeInteger(cents) || cents < 1 || cents > 9999999999 || cents / 100 !== amount ||
+        (body.currency && body.currency !== "ZAR")) return reply({ error: "Invalid amount" }, 400);
 
-    if (!amount || amount <= 0) {
-      return new Response(JSON.stringify({ error: 'Invalid amount.' }), {
-        status: 400,
-        headers: { 'content-type': 'application/json', 'Access-Control-Allow-Origin': '*' },
-      });
+    const [account, config] = await Promise.all([
+      db.from("users").select("account_status").eq("id", user.id).single(),
+      db.from("platform_config").select("value").eq("key", "min_deposit_amount").maybeSingle(),
+    ]);
+    if (account.data?.account_status !== "active") return reply({ error: "Account unavailable" }, 403);
+    if (config.error || !(amount >= Number(config.data?.value ?? 10))) return reply({ error: "Deposit below minimum" }, 400);
+
+    const requestId = typeof body.reference === "string" && /^[a-zA-Z0-9_-]{1,100}$/.test(body.reference)
+      ? body.reference : crypto.randomUUID();
+    const reference = user.id + "-" + requestId;
+    const created = await db.from("payments").insert({
+      reference, amount, currency: "ZAR", user_id: user.id, status: "pending", metadata: { mode },
+    });
+    if (created.error && created.error.code !== "23505") throw created.error;
+    const { data: payment } = await db.from("payments").select("id,amount,status,metadata")
+      .eq("reference", reference).eq("user_id", user.id).single();
+    if (!payment || payment.amount !== amount || payment.status !== "pending" || payment.metadata?.mode !== mode) {
+      return reply({ error: "Check your payment history before retrying" }, 409);
     }
-
-    const secretKey = Deno.env.get('YOCO_SECRET_KEY');
-    if (!secretKey) {
-      return new Response(JSON.stringify({ error: 'YOCO_SECRET_KEY is not configured.' }), {
-        status: 500,
-        headers: { 'content-type': 'application/json', 'Access-Control-Allow-Origin': '*' },
-      });
-    }
-
-    // 1. Create a pending payment record in our database
-    const { data: paymentRecord, error: dbError } = await supabase
-      .from('payments')
-      .insert({
-        user_id: user.id,
-        amount: amount,
-        currency: currency,
-        status: 'pending',
-        reference: `PAY-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
-        metadata: { client_reference: clientReference, description: description }
-      })
-      .select()
-      .single();
-
-    if (dbError) {
-      throw new Error(`Database error: ${dbError.message}`);
-    }
-
-    // 2. Call Yoco to create checkout session
-    const successUrl = `${supabaseUrl}/functions/v1/yoco_webhook?action=success&id=${paymentRecord.id}`;
-    const cancelUrl = `${supabaseUrl}/functions/v1/yoco_webhook?action=cancel&id=${paymentRecord.id}`;
-
-    const checkoutPayload = {
-      amountInCents: Math.round(amount * 100),
-      currency,
-      reference: paymentRecord.reference, // Use our internal reference
-      description,
-      successUrl: successUrl,
-      cancelUrl: cancelUrl,
-      metadata: {
-        payment_id: paymentRecord.id,
-        user_id: user.id
+    const redirect = url + "/functions/v1/yoco_webhook?action=";
+    const response = await fetch("https://payments.yoco.com/api/checkouts", {
+      method: "POST",
+      headers: { Authorization: "Bearer " + key, "Content-Type": "application/json", "Idempotency-Key": payment.id },
+      body: JSON.stringify({
+        amount: cents, currency: "ZAR", clientReferenceId: payment.id,
+        successUrl: redirect + "success", cancelUrl: redirect + "cancel", failureUrl: redirect + "failure",
+        metadata: { payment_id: payment.id },
+      }),
+      signal: AbortSignal.timeout(15000),
+    });
+    if (!response.ok) {
+      if (response.status === 400 || response.status === 422) {
+        await db.from("payments").update({ status: "failed" }).eq("id", payment.id).eq("status", "pending").is("external_id", null);
       }
-    };
-
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 10000); // 10 second timeout
-
-    console.log('Sending payload to Yoco:', JSON.stringify(checkoutPayload));
-
-    const yocoResponse = await fetch('https://online.yoco.com/v1/checkout', {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${secretKey}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(checkoutPayload),
-      signal: controller.signal,
-    });
-    
-    clearTimeout(timeoutId);
-    console.log('Yoco fetch call completed.');
-
-    const yocoData = await yocoResponse.json();
-    console.log('Yoco raw response:', JSON.stringify(yocoData));
-
-    if (!yocoResponse.ok) {
-      // Update record to failed
-      await supabase.from('payments').update({ status: 'failed' }).eq('id', paymentRecord.id);
-      
-      return new Response(JSON.stringify({ error: yocoData }), {
-        status: yocoResponse.status,
-        headers: { 'content-type': 'application/json', 'Access-Control-Allow-Origin': '*' },
-      });
+      return reply({ error: "Checkout unavailable" }, 502);
     }
-
-    const checkoutUrl =
-      yocoData.checkout_url ||
-      yocoData.checkoutUrl ||
-      yocoData.redirect_url ||
-      yocoData.redirectUrl ||
-      yocoData.url ||
-      yocoData.paymentUrl;
-
-    // 3. Update record with external ID
-    await supabase.from('payments').update({ 
-      external_id: yocoData.id || yocoData.checkoutId,
-      metadata: { ...paymentRecord.metadata, yoco_data: yocoData }
-    }).eq('id', paymentRecord.id);
-
-    return new Response(JSON.stringify({ 
-      checkout_url: checkoutUrl ?? null, 
-      payment_id: paymentRecord.id,
-      reference: paymentRecord.reference
-    }), {
-      status: 200,
-      headers: { 'content-type': 'application/json', 'Access-Control-Allow-Origin': '*' },
-    });
-  } catch (error) {
-    return new Response(JSON.stringify({ error: error instanceof Error ? error.message : String(error) }), {
-      status: 500,
-      headers: { 'content-type': 'application/json', 'Access-Control-Allow-Origin': '*' },
-    });
+    const checkout = await response.json();
+    if (!checkout.id || checkout.processingMode !== mode || checkout.amount !== cents ||
+        checkout.currency !== "ZAR" || new URL(checkout.redirectUrl).protocol !== "https:") {
+      return reply({ error: "Invalid checkout response" }, 502);
+    }
+    const saved = await db.from("payments").update({ external_id: checkout.id })
+      .eq("id", payment.id).eq("status", "pending").is("external_id", null);
+    if (saved.error) throw saved.error;
+    const bound = await db.from("payments").select("id").eq("id", payment.id)
+      .eq("external_id", checkout.id).eq("status", "pending").single();
+    if (bound.error) return reply({ error: "Check payment status" }, 409);
+    return reply({ checkout_url: checkout.redirectUrl, payment_id: payment.id, reference });
+  } catch {
+    return reply({ error: "Could not start checkout" }, 502);
   }
-};
+});

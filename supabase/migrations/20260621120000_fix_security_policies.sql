@@ -40,7 +40,6 @@ DROP POLICY IF EXISTS "Admin read orders" ON public.orders;
 DROP POLICY IF EXISTS "Admin manage jobs" ON public.jobs;
 DROP POLICY IF EXISTS "Admin manage services" ON public.services;
 DROP POLICY IF EXISTS "Admin read transactions" ON public.transactions;
-DROP POLICY IF EXISTS "Admin manage audit logs" ON public.admin_audit_logs;
 
 -- 4. Re-create secure Admin policies
 CREATE POLICY "Admin read all users" ON public.users FOR SELECT USING (public.is_admin());
@@ -50,4 +49,3 @@ CREATE POLICY "Admin read orders" ON public.orders FOR SELECT USING (public.is_a
 CREATE POLICY "Admin manage jobs" ON public.jobs FOR ALL USING (public.is_admin());
 CREATE POLICY "Admin manage services" ON public.services FOR ALL USING (public.is_admin());
 CREATE POLICY "Admin read transactions" ON public.transactions FOR SELECT USING (public.is_admin());
-CREATE POLICY "Admin manage audit logs" ON public.admin_audit_logs FOR ALL USING (public.is_admin());

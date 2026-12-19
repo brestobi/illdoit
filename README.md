@@ -1,6 +1,6 @@
 # I'll Do It
 
-Welcome to the **I'll Do It** mobile application repository!
+Welcome to the **I'll Do It** platform repository. It contains the new Expo app, existing Flutter app, public website, and admin console.
 
 "I'll Do It" is a South African work and hustle platform designed to connect people who need jobs done with talented individuals ready to hustle. From digital tasks to physical services, we make it easy to find help or offer your skills.
 
@@ -15,27 +15,44 @@ Welcome to the **I'll Do It** mobile application repository!
 
 ## 🛠 Tech Stack
 
-*   **Framework:** Flutter (Mobile)
+*   **Mobile:** React Native with Expo and TypeScript in `mobile/`. The existing Flutter app lives at the repository root.
 *   **Backend as a Service:** Supabase (Auth, Database, Real-time)
-*   **State Management:** Riverpod
-*   **Navigation:** GoRouter
-*   **Maps:** Google Maps Flutter
+*   **Expo:** Expo Router, TanStack Query, Gesture Handler and Reanimated
+*   **Flutter:** Riverpod, GoRouter and Google Maps Flutter
+*   **Website:** React and Vite (`website/`)
+*   **Admin console:** React, TypeScript, and Vite (`admin/`)
+
+## Repository layout
+
+* [`mobile/`](mobile/README.md) – Expo development project for Android and iOS
+* `lib/`, `android/`, `ios/`, etc.: Flutter mobile application
+* `supabase/`: shared Supabase schema, migrations, and Edge Functions
+* `website/`: public marketing and information website
+* `admin/`: internal administration console
+
+Before deploying the December wallet migrations, read the [wallet rollout notes](mobile/README.md#wallet-rollout). They change the APIs used by existing Flutter builds.
+
+Each JavaScript project manages its own npm dependencies. Run npm commands from the relevant project directory.
 
 ## 📱 Getting Started
 
-### Prerequisites
+### Expo mobile app
+
+Follow the [Expo setup instructions](mobile/README.md) to install dependencies and configure Supabase. Once configured, run `npm --prefix mobile start` from the repository root.
+
+### Flutter prerequisites
 
 *   Flutter SDK (v3.0+)
 *   Dart SDK (v3.0+)
 *   Android Studio / Xcode
 *   A Supabase project setup
 
-### Installation
+### Flutter installation
 
 1.  **Clone the repository:**
     ```bash
-    git clone https://github.com/your-repo/illdoit-app.git
-    cd illdoit-app
+    git clone https://github.com/brestobi/illdoit.git
+    cd illdoit
     ```
 
 2.  **Install dependencies:**
@@ -53,9 +70,20 @@ Welcome to the **I'll Do It** mobile application repository!
 
 ## 📖 Documentation
 
-For detailed architecture, design, and development guidelines, please refer to:
+For Flutter architecture and development guidelines, please refer to:
 - [`APP_README.md`](APP_README.md): Detailed project structure and features.
 - [`ROADMAP.md`](ROADMAP.md): Future development plan.
+
+### Web projects
+
+Run either web project from its own directory:
+
+```bash
+cd website && npm install && npm run dev
+cd admin && npm install && npm run dev
+```
+
+The admin console requires `admin/.env` with `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`; use `admin/.env.example` as a template. Do not commit environment files or service-role keys.
 
 ## 🤝 Contributing
 

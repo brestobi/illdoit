@@ -1,107 +1,53 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-export default async (req: Request) => {
-  // Handle GET requests for redirects from Yoco
-  if (req.method === 'GET') {
-    const url = new URL(req.url);
-    const action = url.searchParams.get('action');
-    
-    if (action === 'success') {
-      return new Response('<html><head><meta name="viewport" content="width=device-width, initial-scale=1.0"><style>body{font-family:sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;margin:0;text-align:center;background:#f5f5f5}h1{color:#4CAF50}.btn{margin-top:20px;padding:12px 24px;background:#2196F3;color:white;text-decoration:none;border-radius:8px}</style></head><body><h1>Payment Successful!</h1><p>Your payment has been processed.</p><p>You can now return to the app.</p></body></html>', {
-        headers: { 'content-type': 'text/html' }
-      });
-    } else if (action === 'cancel') {
-      return new Response('<html><head><meta name="viewport" content="width=device-width, initial-scale=1.0"><style>body{font-family:sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;margin:0;text-align:center;background:#f5f5f5}h1{color:#f44336}</style></head><body><h1>Payment Cancelled</h1><p>You can close this window and try again.</p></body></html>', {
-        headers: { 'content-type': 'text/html' }
-      });
-    }
-    return new Response('Method not allowed', { status: 405 });
+const bytes = (base64: string) => Uint8Array.from(atob(base64), value => value.charCodeAt(0));
+
+async function valid(req: Request, raw: string, secret: string) {
+  const id = req.headers.get("webhook-id");
+  const time = req.headers.get("webhook-timestamp");
+  const signatures = req.headers.get("webhook-signature");
+  if (!id || !time || !signatures || !/^\d+$/.test(time) ||
+      Math.abs(Date.now() / 1000 - Number(time)) > 300) return false;
+  const key = await crypto.subtle.importKey("raw", bytes(secret.slice(6)),
+    { name: "HMAC", hash: "SHA-256" }, false, ["verify"]);
+  const content = new TextEncoder().encode([id, time, raw].join("."));
+  for (const signature of signatures.split(" ")) {
+    if (!signature.startsWith("v1,")) continue;
+    try {
+      if (await crypto.subtle.verify("HMAC", key, bytes(signature.slice(3)), content)) return true;
+    } catch { /* Ignore malformed signatures during key rotation. */ }
   }
+  return false;
+}
 
-  if (req.method !== 'POST') {
-    return new Response(JSON.stringify({ error: 'Method not allowed' }), {
-      status: 405,
-      headers: { 'content-type': 'application/json' },
-    });
+Deno.serve(async req => {
+  if (req.method === "GET") {
+    return new Response("Return to your wallet to check the payment status. You can close this page.");
   }
-
-  try {
-    const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
-    const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
-    const supabase = createClient(supabaseUrl, supabaseServiceKey);
-
-    const body = await req.json();
-    console.log('Yoco Webhook received:', JSON.stringify(body));
-
-    // Yoco webhooks can have different formats depending on version, 
-    // but typically they have a 'type' and a 'payload'.
-    const eventType = body.type;
-    const payload = body.payload || body;
-
-    if (eventType === 'payment.succeeded' || eventType === 'checkout.paid' || body.status === 'successful' || payload.status === 'successful') {
-      const externalId = payload.id;
-      const reference = payload.reference;
-      const metadata = payload.metadata || {};
-      let paymentId = metadata.payment_id;
-      let userId = metadata.user_id;
-
-      // Fallback: Find payment by reference if metadata is missing
-      if (!paymentId && reference) {
-        console.log('Missing payment_id in metadata, searching by reference:', reference);
-        const { data: p } = await supabase
-          .from('payments')
-          .select('id, user_id')
-          .eq('reference', reference)
-          .single();
-        
-        if (p) {
-          paymentId = p.id;
-          userId = p.user_id;
-        }
-      }
-
-      if (!paymentId) {
-        console.error('Could not identify payment record for reference:', reference);
-        return new Response(JSON.stringify({ error: 'Missing metadata and record not found' }), { status: 400 });
-      }
-
-      // 1. Check if we've already processed this payment to avoid double deposits
-      const { data: existingPayment } = await supabase
-        .from('payments')
-        .select('status')
-        .eq('id', paymentId)
-        .single();
-
-      if (existingPayment?.status === 'successful') {
-        return new Response(JSON.stringify({ message: 'Already processed' }), { status: 200 });
-      }
-
-      // 2. Update payment record
-      // The 'on_payment_success' database trigger will automatically 
-      // create a transaction and update the user's balance.
-      const { error: updateError } = await supabase
-        .from('payments')
-        .update({ 
-          status: 'successful', 
-          external_id: externalId,
-          updated_at: new Date().toISOString()
-        })
-        .eq('id', paymentId);
-
-      if (updateError) {
-        console.error('Failed to update payment status:', updateError);
-        return new Response(JSON.stringify({ error: 'Database update failed' }), { status: 500 });
-      }
-
-      return new Response(JSON.stringify({ success: true }), { status: 200 });
-    }
-
-    return new Response(JSON.stringify({ message: 'Event ignored' }), { status: 200 });
-  } catch (error) {
-    console.error('Webhook error:', error);
-    return new Response(JSON.stringify({ error: error instanceof Error ? error.message : String(error) }), {
-      status: 500,
-      headers: { 'content-type': 'application/json' },
-    });
-  }
-};
+  if (req.method !== "POST") return new Response(null, { status: 405 });
+  const secret = Deno.env.get("YOCO_WEBHOOK_SECRET");
+  const mode = Deno.env.get("YOCO_MODE");
+  if (!secret?.startsWith("whsec_") || (mode !== "live" && mode !== "test")) return new Response(null, { status: 503 });
+  const raw = await req.text();
+  if (!await valid(req, raw, secret)) return new Response(null, { status: 401 });
+  const { type, payload } = JSON.parse(raw);
+  if (!["payment.succeeded", "payment.failed", "checkout.expired"].includes(type)) return new Response("Ignored");
+  const expired = type === "checkout.expired";
+  const checkoutId = expired ? payload?.id : payload?.metadata?.checkoutId;
+  if (!checkoutId || typeof checkoutId !== "string") return new Response(null, { status: 400 });
+  const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+  const { data: payment, error } = await db.from("payments").select("id,amount,currency,status,metadata")
+    .eq("external_id", checkoutId).maybeSingle();
+  if (error) return new Response(null, { status: 500 });
+  if (!payment || payment.status === "successful") return new Response("No pending wallet payment");
+  const success = type === "payment.succeeded";
+  if (payment.metadata?.mode !== mode || (!expired && (
+    payload.mode !== mode || payload.currency !== "ZAR" || payment.currency !== payload.currency ||
+    payload.amount !== Math.round(payment.amount * 100) || payload.status !== (success ? "succeeded" : "failed")
+  ))) return new Response(null, { status: 400 });
+  // A checkout can have a failed attempt followed by a successful retry.
+  const updated = await db.from("payments").update({
+    status: success ? "successful" : "failed", updated_at: new Date().toISOString(),
+  }).eq("id", payment.id).eq("external_id", checkoutId).neq("status", "successful");
+  return new Response(updated.error ? "Retry later" : "Received", { status: updated.error ? 500 : 200 });
+});

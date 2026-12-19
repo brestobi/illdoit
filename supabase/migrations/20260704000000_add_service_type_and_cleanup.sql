@@ -28,9 +28,7 @@ BEGIN
     PERFORM cron.schedule(
       'cleanup-expired-jobs',
       '0 * * * *',
-      $$
-        DELETE FROM jobs WHERE status = 'open' AND deadline < now();
-      $$
+      $job$DELETE FROM jobs WHERE status = 'open' AND deadline < now();$job$
     );
   ELSE
     RAISE NOTICE 'pg_cron extension is not enabled — expired job cleanup will rely on client-side only.';

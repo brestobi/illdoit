@@ -1,0 +1,45 @@
+{
+  "expo": {
+    "name": "I'll Do It (Dev)",
+    "slug": "illdoit-mobile",
+    "version": "0.1.0",
+    "scheme": "illdoit-dev",
+    "icon": "./assets/market-icon.png",
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "ios": {
+      "bundleIdentifier": "com.hungryapps.illdoit.dev"
+    },
+    "android": {
+      "package": "com.hungryapps.illdoit.dev",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/market-foreground.png",
+        "backgroundColor": "#FFCE39"
+      }
+    },
+    "plugins": [
+      "expo-router",
+      "expo-notifications",
+      ["expo-secure-store", {
+        "faceIDPermission": "Use Face ID to unlock your I’ll Do It wallet."
+      }],
+      ["expo-local-authentication", {
+        "faceIDPermission": "Use Face ID to unlock your I’ll Do It wallet."
+      }],
+      ["expo-location", {
+        "locationWhenInUsePermission": "Use your location to set a job map point or share your position in a job chat.",
+        "locationAlwaysPermission": false,
+        "locationAlwaysAndWhenInUsePermission": false
+      }],
+      ["expo-image-picker", {
+        "photosPermission": "Choose photos for your job, service listing or identity review.",
+        "cameraPermission": false,
+        "microphonePermission": false
+      }]
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}
