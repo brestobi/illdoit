@@ -3,6 +3,8 @@ import { BriefcaseBusiness, House, MessageCircle, Search, Store, UserRound } fro
 import { StyleSheet, useWindowDimensions } from 'react-native';
 import Animated, { useAnimatedStyle, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useAccount } from '@/auth/account';
+import { isHiring } from '@/auth/roles';
 import { AccountGate } from '@/auth/AccountGate';
 import { useThreads } from '@/inbox/data';
 import { color, motion, radius } from '@/theme';
@@ -36,6 +38,7 @@ export default function Navigation() {
 }
 
 function MarketplaceTabs() {
+  const { profile } = useAccount();
   const threads = useThreads();
   const unread = threads.data?.reduce((sum, row) => sum + Number(row.unread_count), 0) ?? 0;
   const { bottom } = useSafeAreaInsets();
@@ -68,7 +71,7 @@ function MarketplaceTabs() {
           options={{
             tabBarBadge: name === 'messages' && unread ? (unread > 99 ? '99+' : unread) : undefined,
             tabBarBadgeStyle: { backgroundColor: color.ink, color: color.white },
-            title,
+            title: name === 'jobs' && isHiring(profile?.user_type) ? 'Hiring' : title,
             tabBarIcon: ({ focused }) => <TabIcon active={focused} icon={icon} />,
           }}
         />

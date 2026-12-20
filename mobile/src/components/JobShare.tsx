@@ -3,7 +3,7 @@ import * as Linking from 'expo-linking';
 import { Copy as CopyIcon, Download, Image as ImageIcon, Link2, Share2, X } from 'lucide-react-native';
 import qrcode from 'qrcode-generator';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Modal, Platform, ScrollView, Share, StyleSheet, View } from 'react-native';
+import { Modal, Platform, ScrollView, Share, StyleSheet, View, type ViewInstance } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Path, SvgXml } from 'react-native-svg';
 import { isOpen, money, type Job } from '@/marketplace/catalog';
@@ -66,7 +66,7 @@ export function JobShare({
 }
 
 function ShareSheet({ job, sample, close }: { job: Job; sample: boolean; close: () => void }) {
-  const card = useRef<View>(null);
+  const card = useRef<ViewInstance>(null);
   const [image, setImage] = useState<CardImage>();
   const [layout, setLayout] = useState('');
   const [failed, setFailed] = useState(false);

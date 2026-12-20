@@ -4,6 +4,7 @@ import { Image, View } from 'react-native';
 import { Button, Copy, Page, shared } from '@/components/ui';
 import { supabase } from '@/lib/supabase';
 import { LoadingCards, SymbolArt } from '@/components/Visuals';
+import { isRole, RoleBadge } from '@/auth/roles';
 import { rand } from '@/wallet/data';
 export default function Seller() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -12,7 +13,7 @@ export default function Seller() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from('public_profiles')
-        .select('id,display_name,bio,avatar_url,location,rating,completed_jobs,is_verified')
+        .select('id,display_name,bio,avatar_url,location,rating,completed_jobs,is_verified,user_type')
         .eq('id', id)
         .single();
       if (error) throw error;
@@ -39,8 +40,11 @@ export default function Seller() {
           )}
           <View style={[shared.row, { justifyContent: 'flex-start' }]}>
             <Copy variant="title">{q.data.profile.display_name}</Copy>
-            {q.data.profile.is_verified && <SymbolArt name="verified" size={30} />}
+            {q.data.profile.user_type !== 'organisation' && q.data.profile.is_verified && (
+              <SymbolArt name="verified" size={30} />
+            )}
           </View>
+          {isRole(q.data.profile.user_type) && <RoleBadge role={q.data.profile.user_type} />}
           <Copy>{q.data.profile.bio || 'Local service provider'}</Copy>
           <Copy muted>
             {q.data.profile.location || 'South Africa'} · ★ {q.data.profile.rating} ·{' '}

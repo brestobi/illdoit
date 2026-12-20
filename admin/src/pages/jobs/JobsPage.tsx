@@ -1,3 +1,4 @@
+import { ApplicationsPanel } from './ApplicationsPanel'
 import { useEffect, useState } from 'react'
 import { jobSvc, auditSvc } from '@/services/api'
 import type { Job } from '@/types'
@@ -83,7 +84,7 @@ export function JobsPage() {
             <table className="w-full">
               <thead>
                 <tr className="border-b border-border/40">
-                  {['Title', 'Client', 'Category', 'Budget', 'Deadline', 'Status', 'Posted', 'Actions'].map(h => (
+                  {['Title', 'Client', 'Category', 'Budget', 'Deadline', 'Status', 'Posted', 'Applications', 'Actions'].map(h => (
                     <th key={h} className="tbl-head">{h}</th>
                   ))}
                 </tr>
@@ -100,6 +101,7 @@ export function JobsPage() {
                     <td className="tbl-cell text-xs text-white/40 whitespace-nowrap">{j.deadline ? fmt.date(j.deadline) : '—'}</td>
                     <td className="tbl-cell"><Badge status={j.status} /></td>
                     <td className="tbl-cell text-xs text-white/30 whitespace-nowrap">{fmt.relative(j.created_at)}</td>
+                    <ApplicationsPanel job={j}/>
                     <td className="tbl-cell">
                       <div className="flex items-center gap-1">
                         <button

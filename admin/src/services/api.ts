@@ -223,11 +223,18 @@ export const jobSvc = {
   async list(status?: string) {
     let q = supabase
       .from('jobs')
-      .select(`*, client:users!client_id(id, email, display_name)`)
+      .select(`*, client:users!client_id(id, email, display_name), job_applications(count)`)
       .order('created_at', { ascending: false })
     if (status && status !== 'all') q = q.eq('status', status)
     const { data, error } = await q
-    return { data: (data ?? []) as Job[], error }
+    const ids=(data??[]).map((job:any)=>job.id)
+    const {data:shortlists}=ids.length?await supabase.from('job_applications')
+      .select('job_id,application_shortlists(count)').in('job_id',ids):{data:[]}
+    const counts=new Map<string,number>()
+    for(const row of shortlists??[])counts.set(row.job_id,(counts.get(row.job_id)??0)+(row.application_shortlists?.[0]?.count??0))
+    const jobs=(data??[]).map((job:any)=>({...job,
+      application_count:job.job_applications?.[0]?.count??0,shortlist_count:counts.get(job.id)??0}))
+    return { data: jobs as Job[], error }
   },
 
   async hide(id: string) {

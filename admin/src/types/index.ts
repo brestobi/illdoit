@@ -1,6 +1,6 @@
 // ─── Enums ────────────────────────────────────────────────────────────────────
 export type VerificationStatus = 'unverified' | 'pending' | 'verified' | 'rejected'
-export type UserType = 'job_seeker' | 'employer' | 'viewer' | 'both'
+export type UserType = 'job_seeker' | 'employer' | 'organisation' | 'admin' | 'viewer' | 'both'
 export type WithdrawalStatus = 'pending' | 'processed' | 'rejected'
 export type DisputeStatus = 'open' | 'under_review' | 'resolved' | 'cancelled'
 export type OrderStatus = 'pending' | 'active' | 'completed' | 'cancelled' | 'disputed'
@@ -24,6 +24,7 @@ export interface User {
   completed_jobs: number
   is_verified: boolean
   is_onboarding_completed: boolean
+  account_status: string
   user_type: UserType
   role: string
   is_admin: boolean
@@ -114,6 +115,8 @@ export interface Job {
   created_at: string
   updated_at: string
   client?: Pick<User, 'id' | 'email' | 'display_name'>
+  application_count?: number
+  shortlist_count?: number
 }
 
 /** public.services */
@@ -192,7 +195,9 @@ export interface JobApplication {
   applicant_id: string
   cover_letter: string | null
   bid_amount: number | null
-  status: 'pending' | 'accepted' | 'rejected'
+  status: 'pending' | 'accepted' | 'rejected' | 'withdrawn'
+  cv_id?: string | null
+  application_shortlists?: { application_id: string } | null
   created_at: string
   updated_at: string
   applicant?: Pick<User, 'id' | 'email' | 'display_name' | 'avatar_url' | 'rating'>

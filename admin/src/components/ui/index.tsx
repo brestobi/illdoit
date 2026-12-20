@@ -5,7 +5,7 @@ import { supabase } from '@/lib/supabase'
 
 // ─── Badge ────────────────────────────────────────────────────────────────────
 export function Badge({ status, label }: { status: string; label?: string }) {
-  const text = label ?? status.replace(/_/g, ' ')
+  const text = label ?? (status === 'employer' ? 'Individual employer' : status.replace(/_/g, ' '))
   return (
     <span className={badgeClass(status)}>
       <span className="w-1.5 h-1.5 rounded-full bg-current opacity-60" />

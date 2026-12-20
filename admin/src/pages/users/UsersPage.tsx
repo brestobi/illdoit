@@ -219,11 +219,13 @@ export function UsersPage() {
   return (
     <div className="space-y-5">
       {/* Summary */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
         {[
           { label: 'Total', value: users.length, c: 'text-blue-400 bg-blue-500/10' },
           { label: 'Verified', value: users.filter(u => u.verification_status === 'verified').length, c: 'text-green-400 bg-green-500/10' },
           { label: 'Pending KYC', value: users.filter(u => u.verification_status === 'pending').length, c: 'text-brand bg-brand/10' },
+          { label: 'Individual employers', value: users.filter(u => u.user_type === 'employer').length, c: 'text-green-400 bg-green-500/10' },
+          { label: 'Organisations', value: users.filter(u => u.user_type === 'organisation').length, c: 'text-blue-400 bg-blue-500/10' },
           { label: 'Job Seekers', value: users.filter(u => u.user_type === 'job_seeker' || u.user_type === 'both').length, c: 'text-purple-400 bg-purple-500/10' },
         ].map(s => (
           <div key={s.label} className="stat-card">
@@ -260,7 +262,8 @@ export function UsersPage() {
                 options={[
                   { label: 'All', value: 'all' },
                   { label: 'Job Seeker', value: 'job_seeker' },
-                  { label: 'Employer', value: 'employer' },
+                  { label: 'Individual employer', value: 'employer' },
+                  { label: 'Organisation', value: 'organisation' },
                   { label: 'Viewer', value: 'viewer' },
                 ]}
               />

@@ -3,6 +3,8 @@ import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useWindowDimensions, View } from 'react-native';
 import { Package, Plus, Store } from 'lucide-react-native';
+import { useAccount } from '@/auth/account';
+import { isHiring } from '@/auth/roles';
 import { Choices } from '@/components/Choices';
 import { ServiceCard, type Listing, type Seller } from '@/components/ServiceCard';
 import { LoadingCards, Reveal } from '@/components/Visuals';
@@ -15,6 +17,7 @@ import { color, space } from '@/theme';
 const sorts = ['Popular', 'Lowest price'] as const;
 export default function Services() {
   const { city } = usePreferences();
+  const { profile } = useAccount();
   const { width } = useWindowDimensions();
   const [sort, setSort] = useState<(typeof sorts)[number]>('Popular');
   const services = useQuery({
@@ -59,7 +62,11 @@ export default function Services() {
         <Location />
       </View>
       <View style={shared.row}>
-        <Button label="Offer a service" icon={Plus} onPress={() => router.push('/service/new')} />
+        {isHiring(profile?.user_type) ? (
+          <Button label="Post a job" icon={Plus} onPress={() => router.push('/post-job')} />
+        ) : (
+          <Button label="Offer a service" icon={Plus} onPress={() => router.push('/service/new')} />
+        )}
         <Tap style={[shared.row, { minHeight: 44 }]} onPress={() => router.push('/orders')}>
           <Package color={color.ink} size={20} />
           <Copy variant="label">My orders</Copy>

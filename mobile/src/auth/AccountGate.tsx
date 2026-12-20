@@ -22,6 +22,6 @@ export function AccountGate({ children }: { children: ReactNode }) {
       </Page>
     );
   }
-  if (!profile.is_onboarding_completed) return <Onboarding key={profile.id} profile={profile} />;
+  if (!profile.is_onboarding_completed && profile.user_type !== 'admin') return <Onboarding key={profile.id} profile={profile} />;
   return children;
 }

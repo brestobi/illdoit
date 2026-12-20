@@ -7,10 +7,15 @@ export type Category = { name: string; type: WorkType | 'both' };
 
 export function useCategories() {
   return useQuery({
-    queryKey: ['categories'], staleTime: 300_000,
+    queryKey: ['categories'],
+    staleTime: 300_000,
     queryFn: async () => {
-      const { data, error } = await supabase.from('categories').select('name,type')
-        .eq('is_active', true).order('name').returns<Category[]>();
+      const { data, error } = await supabase
+        .from('categories')
+        .select('name,type')
+        .eq('is_active', true)
+        .order('name')
+        .returns<Category[]>();
       if (error) throw error;
       return data;
     },
@@ -19,12 +24,16 @@ export function useCategories() {
 
 export function useCities() {
   return useQuery({
-    queryKey: ['locations'], staleTime: 300_000,
+    queryKey: ['locations'],
+    staleTime: 300_000,
     queryFn: async () => {
-      const { data, error } = await supabase.from('locations').select('name')
-        .eq('is_active', true).order('name');
+      const { data, error } = await supabase
+        .from('locations')
+        .select('name')
+        .eq('is_active', true)
+        .order('name');
       if (error) throw error;
-      return data.map(row => String(row.name));
+      return data.map((row) => String(row.name));
     },
   });
 }
@@ -43,10 +52,9 @@ export type Job = {
   deadline: string;
   status: string;
   images: string[] | null;
-  job_applications?: { status: string }[];
 };
 
-export function isOpen(job: Job) {
+export function isOpen(job: Pick<Job, 'status' | 'deadline'>) {
   return job.status === 'open' && Date.parse(job.deadline) > Date.now();
 }
 

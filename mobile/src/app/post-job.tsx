@@ -7,7 +7,7 @@ import { Camera, LocateFixed, ShieldCheck } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Image, Linking, View } from 'react-native';
 import { AccountGate } from '@/auth/AccountGate';
-import { useAccount } from '@/auth/account';
+import { useAccount, type Profile } from '@/auth/account';
 import { Field, Form, Submit, useAction } from '@/auth/forms';
 import { Choices } from '@/components/Choices';
 import { Button, Copy, Empty, Page, shared, Tap } from '@/components/ui';
@@ -27,7 +27,7 @@ export default function PostJob() {
   return (
     <AccountGate>
       {profile?.verification_status === 'verified'
-        ? <Editor key={profile.id} userId={profile.id} />
+        ? <Editor key={profile.id} profile={profile} />
         : <Page detail><Empty title="Verification required" icon={ShieldCheck}
             body="Verify your identity before posting a job.">
             <Button label="Verify identity" onPress={() => router.push('/verify')} /></Empty></Page>}
@@ -35,7 +35,9 @@ export default function PostJob() {
   );
 }
 
-function Editor({ userId }: { userId: string }) {
+function Editor({ profile }: { profile: Profile }) {
+  const userId=profile.id;
+  const organisation = profile.user_type==='organisation';
   const key = 'job-draft.v1.' + userId;
   const cache = useQueryClient();
   const categories = useCategories();
@@ -48,9 +50,9 @@ function Editor({ userId }: { userId: string }) {
   const [storageError, setStorageError] = useState(false);
 
   useEffect(() => {
-    AsyncStorage.getItem(key).then(raw => setDraft(raw ? JSON.parse(raw) : newDraft()))
+    AsyncStorage.getItem(key).then(raw => setDraft(raw ? JSON.parse(raw) : {...newDraft(),type:profile.preferred_job_type==='physical'?'physical':'digital'}))
       .catch(() => { setStorageError(true); setDraft(newDraft()); });
-  }, [key]);
+  }, [key, profile.preferred_job_type]);
 
   useEffect(() => {
     if (draft) AsyncStorage.setItem(key, JSON.stringify(draft)).catch(() => setStorageError(true));
@@ -99,7 +101,8 @@ function Editor({ userId }: { userId: string }) {
 
   return (
     <Page detail key={review ? 'review' : 'edit'}>
-      <Form title={review ? 'Review your job' : 'Post a job'}>
+      <Form title={review ? 'Review your job' : organisation ? 'Post an opening' : 'Post a job'}
+        subtitle={organisation ? 'Hiring for ' + profile.display_name : undefined}>
         {review ? (
           <View style={[shared.card, shared.group, { padding: space.gutter }]}>
             <Copy variant="heading">{review.title}</Copy>

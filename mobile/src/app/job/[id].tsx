@@ -1,5 +1,8 @@
+import { Logo } from '@/components/WorkFiles';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Bookmark, BookmarkCheck, MessageCircle, SearchX, Wallet } from 'lucide-react-native';
+import { useQuery } from '@tanstack/react-query';
+import { supabase } from '@/lib/supabase';
 import { useInboxUser } from '@/inbox/data';
 import { ActivityIndicator, Image, View } from 'react-native';
 import { AccountGate } from '@/auth/AccountGate';
@@ -22,7 +25,7 @@ export default function JobDetails() {
 
 function Listing() {
   const user = useInboxUser();
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, application } = useLocalSearchParams<{ id: string; application?: string }>();
   const { saved, toggle } = usePreferences();
   const result = useJob(id);
   const job = result.data;
@@ -61,6 +64,7 @@ function Listing() {
           </Copy>
         </View>
         <Copy variant="title">{job.title}</Copy>
+        <PostedBy user={job.client_id} />
         <View style={shared.row}>
           <JobMeta job={job} />
           <JobShare job={job} label />
@@ -80,6 +84,7 @@ function Listing() {
           <Copy variant="label">{new Date(job.deadline).toLocaleString('en-ZA')}</Copy>
         </View>
       </View>
+      {!!application && <Applications job={job} selectedId={application} />}
       <View style={shared.group}>
         <Copy variant="heading">About the job</Copy>
         <Copy>{job.description}</Copy>
@@ -105,12 +110,43 @@ function Listing() {
             <Button label="View escrow" icon={Wallet} onPress={() => router.push('/wallet?section=Escrow')} />
           </View>
         )}
-      <Applications job={job} />
+      {!application && <Applications job={job} />}
       <Button
         label={active ? 'Remove from saved' : 'Save job'}
         icon={active ? BookmarkCheck : Bookmark}
         onPress={() => toggle(id)}
       />
     </Page>
+  );
+}
+
+function PostedBy({ user }: { user: string }) {
+  const { data } = useQuery({
+    queryKey: ['jobs', 'poster', user],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('public_profiles')
+        .select('display_name,user_type')
+        .eq('id', user)
+        .maybeSingle();
+      if (error) throw error;
+      return data;
+    },
+    retry: false,
+  });
+  if (!data) return null;
+  const label =
+    data.user_type === 'organisation'
+      ? 'Organisation'
+      : data.user_type === 'employer'
+        ? 'Individual employer'
+        : 'Posted by';
+  return (
+    <View style={[shared.row, { justifyContent: 'flex-start' }]}>
+      {data.user_type === 'organisation' && <Logo user={user} size={44} />}
+      <Copy variant="small" muted style={{ flex: 1 }}>
+        {label} · {data.display_name}
+      </Copy>
+    </View>
   );
 }

@@ -14,6 +14,13 @@ interface AuthCtx {
   signOut: () => Promise<void>
 }
 
+// Marketplace preferences live in user_type. Staff access comes from server-managed fields.
+function staffRole(session: Session | null, profile: User | null) {
+  if (!session || !profile || profile.id !== session.user.id || profile.account_status !== 'active') return null
+  if (profile.is_admin || profile.user_type === 'admin' || session.user.app_metadata.role === 'admin') return 'admin'
+  return session.user.app_metadata.role === 'moderator' ? 'moderator' : null
+}
+
 const Ctx = createContext<AuthCtx | null>(null)
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -27,83 +34,44 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   useEffect(() => {
-    let mounted = true
-    console.log('[Auth] Initializing auth state...')
-
-    async function initAuth() {
-      try {
-        const { data: { session } } = await supabase.auth.getSession()
-        if (!mounted) return
-
-        setSession(session)
-        if (session?.user) {
-          try {
-            const user = await loadUser(session.user.id)
-            if (mounted) setAdminUser(user)
-          } catch (e) {
-            console.error('[Auth] Failed to load user profile:', e)
-          }
-        }
-      } catch (e) {
-        console.error('[Auth] Session initialization error:', e)
-      } finally {
-        if (mounted) setIsLoading(false)
-      }
-    }
-
-    initAuth()
-
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
-      console.log('[Auth] State change event:', event, !!session)
-      
-      try {
-        setSession(session)
-        if (session?.user) {
-          const user = await loadUser(session.user.id)
-          if (mounted) setAdminUser(user)
-        } else {
-          if (mounted) setAdminUser(null)
-        }
-      } catch (e) {
-        console.error('[Auth] Error in auth state change:', e)
-      } finally {
-        if (mounted) setIsLoading(false)
-      }
+    // The INITIAL_SESSION event also handles a page reload. Keep database reads out
+    // of the Auth callback, which may run while the session lock is held.
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, next) => {
+      setSession(next)
+      setIsLoading(!!next)
+      if (!next) setAdminUser(null)
     })
-
-    return () => {
-      mounted = false
-      subscription.unsubscribe()
-    }
+    return () => subscription.unsubscribe()
   }, [])
+
+  useEffect(() => {
+    if (!session) return
+    let active = true
+    loadUser(session.user.id)
+      .then(profile => { if (active) setAdminUser(profile) })
+      .catch(() => { if (active) setAdminUser(null) })
+      .finally(() => { if (active) setIsLoading(false) })
+    return () => { active = false }
+  }, [session])
 
   const signIn = async (email: string, password: string) => {
     const { data, error } = await supabase.auth.signInWithPassword({ email, password })
     if (error) return { error: error.message }
-    if (data.user) {
-      const user = await loadUser(data.user.id)
-      
-      const meta = data.user.user_metadata as { is_admin?: boolean; role?: string }
-      const isStaffMeta = meta?.is_admin === true || meta?.role === 'admin' || meta?.role === 'moderator'
-      
-      const isStaffTable = user?.is_admin === true || user?.role === 'admin' || user?.role === 'moderator'
-      
-      if (!isStaffMeta && !isStaffTable) {
-        await supabase.auth.signOut()
-        return { error: 'Access denied. This account does not have staff privileges.' }
-      }
-      setAdminUser(user)
+    const user = await loadUser(data.user.id)
+    if (!staffRole(data.session, user)) {
+      await supabase.auth.signOut({ scope: 'local' })
+      return { error: 'Access denied. This account does not have staff privileges.' }
     }
     return { error: null }
   }
 
   const signOut = async () => {
-    await supabase.auth.signOut()
+    await supabase.auth.signOut({ scope: 'local' })
     setAdminUser(null)
   }
 
-  const userRole = adminUser?.role || (session?.user?.user_metadata as { role?: string })?.role
-  const isAdmin = userRole === 'admin' || adminUser?.is_admin === true || (session?.user?.user_metadata as { is_admin?: boolean })?.is_admin === true
+  const userRole = staffRole(session, adminUser)
+  const isAdmin = userRole === 'admin'
   const isModerator = userRole === 'moderator'
   const isStaff = isAdmin || isModerator
 

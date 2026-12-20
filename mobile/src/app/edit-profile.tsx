@@ -5,6 +5,7 @@ import { useAccount } from '@/auth/account';
 
 export default function EditProfile() {
   const { session, profile } = useAccount();
+  if (profile?.user_type==='admin') return <Redirect href="/profile" />;
   if (!session) return <Redirect href="/sign-in" />;
   return (
     <AccountGate>

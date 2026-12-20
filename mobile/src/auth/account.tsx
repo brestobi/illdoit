@@ -1,3 +1,5 @@
+import type { Role } from './roles';
+import { clearGoogleSession } from './google';
 import type { Session } from '@supabase/supabase-js';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
@@ -8,7 +10,7 @@ import { color } from '@/theme';
 export type Profile = {
   id: string;
   display_name: string;
-  user_type: 'viewer' | 'job_seeker' | 'employer';
+  user_type: Role | 'viewer' | 'both' | 'admin';
   preferred_job_type: 'digital' | 'physical' | 'both';
   account_status: string;
   verification_status: string | null;
@@ -21,7 +23,8 @@ export type Profile = {
   skills: string[] | null;
 };
 
-const fields = 'id,display_name,user_type,preferred_job_type,account_status,verification_status,is_verified,is_onboarding_completed,is_profile_public,bio,phone,location,skills';
+const fields =
+  'id,display_name,user_type,preferred_job_type,account_status,verification_status,is_verified,is_onboarding_completed,is_profile_public,bio,phone,location,skills';
 const profileKey = (id?: string) => ['account', id] as const;
 
 async function loadProfile(id: string) {
@@ -37,9 +40,12 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const cache = useQueryClient();
 
   useEffect(() => {
+    let lastUser: string | undefined;
     const { data } = supabase.auth.onAuthStateChange((event, next) => {
+      if (event === 'SIGNED_OUT') void clearGoogleSession();
+      if (event === 'SIGNED_OUT' || (lastUser && lastUser !== next?.user.id)) cache.clear();
+      lastUser = next?.user.id;
       setSession(next);
-      if (event === 'SIGNED_OUT') cache.clear();
     });
     return () => data.subscription.unsubscribe();
   }, [cache]);
@@ -61,13 +67,29 @@ export function useAccount() {
     gcTime: 0,
   });
 
-  async function saveProfile(values: Omit<Profile, 'id' | 'account_status' | 'verification_status' | 'is_verified' | 'is_onboarding_completed'>) {
+  async function saveProfile(
+    values: Omit<
+      Profile,
+      | 'id'
+      | 'account_status'
+      | 'verification_status'
+      | 'is_verified'
+      | 'is_onboarding_completed'
+      | 'user_type'
+    > & { user_type: Role },
+  ) {
     if (!id) throw new Error('Sign in again to finish your profile.');
-    const { data, error } = await supabase.from('users')
+    const { data, error } = await supabase
+      .from('users')
       .update({ ...values, is_onboarding_completed: true, updated_at: new Date().toISOString() })
-      .eq('id', id).eq('account_status', 'active').select(fields).single<Profile>();
+      .eq('id', id)
+      .eq('account_status', 'active')
+      .select(fields)
+      .single<Profile>();
     if (error) throw new Error('Could not save your profile. Check your connection and try again.');
     cache.setQueryData(profileKey(id), data);
+    for (const key of ['jobs', 'services', 'seller', 'orders'])
+      void cache.invalidateQueries({ queryKey: [key] });
   }
 
   return { session, profile: query.data, failed: query.isError, reload: query.refetch, saveProfile };

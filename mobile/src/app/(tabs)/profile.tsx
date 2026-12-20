@@ -1,7 +1,9 @@
+import { Logo, ManageFiles } from '@/components/WorkFiles';
 import { SymbolArt } from '@/components/Visuals';
 import { router } from 'expo-router';
-import { Bookmark, ShieldCheck, ChevronRight, Pencil, Wallet } from 'lucide-react-native';
+import { Bookmark, Building2, ShieldCheck, ChevronRight, Pencil, Wallet } from 'lucide-react-native';
 import { StyleSheet, View } from 'react-native';
+import { isRole, RoleBadge } from '@/auth/roles';
 import { SignOut } from '@/auth/forms';
 import { useAccount } from '@/auth/account';
 import { NotificationsButton } from '@/inbox/Badge';
@@ -12,6 +14,7 @@ import { color, radius, space } from '@/theme';
 export default function Profile() {
   const { saved } = usePreferences();
   const { profile, session } = useAccount();
+  const organisation = profile?.user_type === 'organisation';
   return (
     <Page>
       <View style={shared.row}>
@@ -20,12 +23,16 @@ export default function Profile() {
       </View>
       <View style={styles.identity}>
         <View style={styles.avatar}>
-          <SymbolArt name="avatar" size={62} />
+          {organisation ? (
+            <Logo user={profile.id} size={70} fallback={<Building2 size={32} color={color.ink} />} />
+          ) : (
+            <SymbolArt name="avatar" size={62} />
+          )}
         </View>
         <View style={{ flex: 1 }}>
           <View style={[shared.row, { justifyContent: 'flex-start' }]}>
             <Copy variant="heading">{profile?.display_name ?? 'Guest'}</Copy>
-            {profile?.is_verified && <SymbolArt name="verified" size={24} />}
+            {!organisation && profile?.is_verified && <SymbolArt name="verified" size={24} />}
           </View>
           <Copy muted variant="small">
             {session?.user.email || session?.user.phone || 'Browsing as a guest'}
@@ -34,18 +41,33 @@ export default function Profile() {
       </View>
       {profile ? (
         <View style={shared.group}>
+          {isRole(profile.user_type) && <RoleBadge role={profile.user_type} />}
+          {organisation && (
+            <Copy muted variant="small">
+              You manage this organisation’s listings. Your identity check covers you as its representative.
+            </Copy>
+          )}
           {!!profile.bio && <Copy>{profile.bio}</Copy>}
           {!!profile.location && (
             <Copy variant="small" muted>
               {profile.location}
             </Copy>
           )}
-          {!!profile.skills?.length && <Copy variant="small">{profile.skills.join(' · ')}</Copy>}
-          <Button label="Edit profile" icon={Pencil} onPress={() => router.push('/edit-profile')} />
+          {profile.user_type === 'job_seeker' && !!profile.skills?.length && (
+            <Copy variant="small">{profile.skills.join(' · ')}</Copy>
+          )}
+          {profile.user_type !== 'admin' && (
+            <Button
+              label="Edit profile or account type"
+              icon={Pencil}
+              onPress={() => router.push('/edit-profile')}
+            />
+          )}
         </View>
       ) : (
         <Button label="Sign in or create an account" onPress={() => router.push('/sign-in')} />
       )}
+      {profile && <ManageFiles key={profile.id + profile.user_type} profile={profile} />}
       <View style={styles.panel}>
         {session && (
           <Tap style={styles.wallet} onPress={() => router.push('/orders')}>
@@ -60,7 +82,7 @@ export default function Profile() {
           <Tap style={styles.wallet} onPress={() => router.push('/verify')}>
             <ShieldCheck size={21} color={color.ink} />
             <Copy variant="label" style={{ flex: 1 }}>
-              Identity verification
+              {organisation ? 'Representative identity' : 'Identity verification'}
             </Copy>
             <Copy muted variant="small">
               {profile.verification_status}

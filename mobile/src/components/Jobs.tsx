@@ -155,7 +155,7 @@ export function JobCard({
           <View style={shared.row}>
             <Copy variant="label">{money(job.budget)}</Copy>
             <Copy variant="caption" style={{ textTransform: 'capitalize', color: color.green }}>
-              {job.job_applications?.[0]?.status ?? status(job)}
+              {status(job)}
             </Copy>
           </View>
         </View>
@@ -220,14 +220,14 @@ export function JobList({ filters, reset }: { filters: Feed; reset?: () => void 
     );
   if (!jobs.length) {
     const body = filters.postedBy
-      ? 'Jobs you publish will appear here.'
-      : filters.appliedBy
-        ? 'You can track your bids here after you apply.'
-        : filters.saved
-          ? 'Your bookmarked listings are no longer available.'
-          : reset
-            ? 'Try a different search, category or city.'
-            : 'Check back soon for new work.';
+      ? filters.openOnly
+        ? 'No listings are accepting applications right now.'
+        : 'Jobs you publish will appear here.'
+      : filters.saved
+        ? 'Your bookmarked listings are no longer available.'
+        : reset
+          ? 'Try a different search, category or city.'
+          : 'Check back soon for new work.';
     return (
       <Empty icon={SearchX} art="search" title={reset ? 'No matching jobs' : 'No jobs here yet'} body={body}>
         {reset ? (

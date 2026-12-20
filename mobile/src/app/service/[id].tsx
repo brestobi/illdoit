@@ -44,7 +44,7 @@ function Booking({ id }: { id: string }) {
       if (error) throw error;
       const seller = await supabase
         .from('public_profiles')
-        .select('display_name,is_verified')
+        .select('display_name,is_verified,user_type')
         .eq('id', data.user_id)
         .maybeSingle();
       return { ...data, person: seller.data };
@@ -113,7 +113,9 @@ function Booking({ id }: { id: string }) {
           <Copy variant="label" style={{ flex: 1 }}>
             {item.person.display_name}
           </Copy>
-          {item.person.is_verified && <SymbolArt name="verified" size={26} />}
+          {item.person.user_type !== 'organisation' && item.person.is_verified && (
+            <SymbolArt name="verified" size={26} />
+          )}
           <Copy variant="small">Profile ↗</Copy>
         </Tap>
       )}

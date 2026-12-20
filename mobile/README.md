@@ -49,7 +49,17 @@ The database queues delivery using the [Expo Push API](https://docs.expo.dev/pus
 
 ## Jobs and applications
 
-The feed lists unexpired open jobs. Select a city to include matching towns and remote jobs, or choose South Africa to browse nationwide. Explore filters by category and work type and can sort by budget. Jobs → Posted and Applied show account history across all locations.
+The feed lists unexpired open jobs. Select a city to include matching towns and remote jobs, or choose South Africa to browse nationwide. Explore filters by category and work type and can sort by budget. Personal application and hiring history cover all locations.
+
+### Account dashboards
+
+* **Job seekers** can tap a saved skill to search, open saved jobs and track sent applications. The Applied total includes all submissions. Pending counts only applications for jobs that are still open. Accepted includes historical hires.
+* **Individual employers** can review open jobs, pending offers and hires, find services or open their service orders. Open an offer to compare bids by submission date, lowest amount or distance from the posted budget.
+* **Organisations** see their three latest pending applications across active openings. Select **See all** to review the complete queue. It covers the signed-in representative’s own posts.
+
+Selecting a dashboard count opens the matching list. Use the status menu beside the list title to filter applications. Expired listings with outstanding bids appear as **Closed** in the full history. Selecting an application places it above the job description. The owner sees only details available through `public_profiles` alongside each submitted bid. Sorting and opening a bid have no effect on hiring or escrow.
+
+Open **Hiring** from Jobs or **Browse jobs** from Hiring to see the other side of the same account. These views use the existing Supabase policies and need no new dashboard migration.
 
 Verified accounts can post from Jobs. The editor stores an account-specific draft locally, including the map point for physical jobs. Reattach the optional photo after reopening a draft. The review step shows the public coordinates rounded to two decimal places. Photos upload to the `job-images` bucket. Unverified accounts can open identity verification directly from the editor.
 
@@ -59,9 +69,13 @@ The [application migration](../supabase/migrations/20261218000000_job_applicatio
 
 ## Accounts
 
-Open Profile → Sign in or create an account. A guest can browse without signing in. Users whose `public.users` row has incomplete onboarding choose a role, preferred work type, display name and profile visibility. Workers and employers can also add skills. Profile → Edit profile reopens these settings. The contact phone is a profile field, independent of the verified phone used for SMS sign-in.
+Guests can browse freely. Open Profile → Sign in or create an account. Email users choose a starting profile during registration. New Google users choose one after sign-in.
 
-The client expects the existing `handle_new_user` trigger and user profile policies. Email registration passes `full_name` to that trigger. Accounts with inactive status cannot open the signed-in tabs. Sign out ends the session on this device.
+* **Job seekers** add skills and work preferences, discover jobs and track applications.
+* **Individual employers** post personal jobs and review applicants.
+* **Organisations** use a business or group name and work email. One representative manages hiring. Identity checks apply to the representative. Shared team access and organisation verification are separate features outside this flow.
+
+Profile → Edit profile lets users change their focus without losing their history. All three profiles share the same ownership and identity checks. The [signup migration](../supabase/migrations/20261219000000_marketplace_signup.sql) limits registration metadata to these three profile types. Other values start with an incomplete viewer profile. New profiles start private. The contact phone is independent of the verified phone used for SMS sign-in. Accounts with inactive status cannot open the signed-in tabs. Sign out ends the session on this device.
 
 ### Supabase Auth settings
 
@@ -70,7 +84,20 @@ The local redirect URLs are in `supabase/config.toml`. For a hosted project, add
 * Web development uses `http://localhost:8081/auth-callback` or `http://127.0.0.1:8081/auth-callback`, matching the browser origin.
 * Native development builds use `illdoit-dev://auth-callback`. Expo Go uses a server-specific URL. Use a native development build for a stable callback.
 
-Email confirmation, recovery, email sign-in links and Google sign-in return through `src/app/auth-callback.tsx`. Open the link in the same browser or app that started the request so the PKCE verifier is available. Email templates can include a numeric token or a confirmation link. Google and SMS require their corresponding providers in Supabase. Email and SMS code requests are for existing accounts.
+Email confirmation, recovery, email sign-in links and Google sign-in on the web return through `src/app/auth-callback.tsx`. Open the link in the same browser or app that started the request so the PKCE verifier is available. Email templates can include a numeric token or a confirmation link. Google and SMS require their corresponding providers in Supabase. Email and SMS code requests are for existing accounts.
+
+### Google sign-in
+
+Android uses [Credential Manager](https://developer.android.com/identity/sign-in/credential-manager-siwg-implementation) through the local Expo module in `modules/illdoit-google`. It presents Google's account picker and exchanges the ID token with Supabase directly. There is no browser fallback. The web build uses redirect-based OAuth. Expo Go and iOS hide the Google option because they lack the Android module. This flow requires no Firebase configuration.
+
+1. In [Google Auth Platform for illdoit-platform](https://console.cloud.google.com/auth/clients?project=illdoit-platform), configure branding, audience and the email, profile and OpenID scopes. Add test users if required by the audience settings.
+2. Create a **Web application** OAuth client for the [Supabase Google provider](https://supabase.com/docs/guides/auth/social-sign-in/auth-google). Register `https://growfmmvfcagdnhvmjqv.supabase.co/auth/v1/callback` as the authorised redirect URI.
+3. Create an **Android** client in the same project. The current development APK uses package `com.hungryapps.illdoit.dev` and SHA-1 `5E:8F:16:06:2E:A3:CD:2C:4A:0D:54:78:76:BA:A6:F3:8C:AB:F6:25`. Verify each distributed APK with `apksigner verify --print-certs`. Register each distinct package and signing certificate pair, including the Play App Signing certificate for Play builds.
+4. In [Supabase Auth providers](https://supabase.com/dashboard/project/growfmmvfcagdnhvmjqv/auth/providers), enable Google. Enter both client IDs separated by a comma, web first, and the web client secret. Leave **Skip nonce checks** off. Keep the secret out of Expo, source control and chat.
+5. Set `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` in `mobile/.env.local` to the **web client ID** and rebuild Android. Credential Manager requests an ID token for this audience. The app sends a per-request nonce hash to Google and the original nonce to Supabase.
+6. On a device with Google Play services, choose **Sign in with Google**. Check that cancelling returns to sign-in, first-time users get the profile choices, returning users retain their profiles and signing out permits account switching.
+
+The Android and web button uses the light pill asset from [Google’s sign-in branding guidelines](https://developers.google.com/identity/branding-guidelines).
 
 ## Design and navigation
 
@@ -102,7 +129,7 @@ npm ci
 cp -n .env.example .env.local
 ```
 
-Set `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` in `.env.local` using the same Supabase project as Flutter. The public key can be a publishable key or the existing anon key. Expo includes these values in the client bundle. Keep service role and secret keys on the server.
+Set `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` in `.env.local` using the same Supabase project as the admin console and website. The linked project URL is `https://growfmmvfcagdnhvmjqv.supabase.co`. Expo includes these values in the client bundle. Keep service role and secret keys on the server.
 
 ## Development
 
