@@ -1,6 +1,6 @@
 import React, { useRef } from 'react'
 import { motion, useInView } from 'framer-motion'
-import { Clock, CheckCircle, CreditCard, Users, ArrowRight, TrendingUp } from 'lucide-react'
+import { Clock, CheckCircle, CreditCard, Users, ArrowRight } from 'lucide-react'
 
 const FadeIn = ({ children, delay = 0, direction = "up", className = "" }) => {
   const ref = useRef(null)
@@ -22,10 +22,10 @@ const FadeIn = ({ children, delay = 0, direction = "up", className = "" }) => {
 
 const ForProviders = () => {
   const benefits = [
-    { icon: Clock, text: "Flexible working hours — work when you want" },
-    { icon: CheckCircle, text: "Easy onboarding — get started in minutes" },
-    { icon: CreditCard, text: "Secure payouts — get paid directly to your account" },
-    { icon: Users, text: "Access to local customers — grow your client base" }
+    { icon: Clock, text: "Set a delivery time for each service" },
+    { icon: CheckCircle, text: "Verify your identity before publishing" },
+    { icon: CreditCard, text: "Set your price in rand" },
+    { icon: Users, text: "Manage bookings in your orders" }
   ]
 
   return (
@@ -45,7 +45,7 @@ const ForProviders = () => {
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-emerald-400">Into Income</span>
             </h2>
             <p className="text-base sm:text-lg text-slate-300 mb-6 sm:mb-8 leading-relaxed">
-              Join IllDoIt and start earning by helping people in your community with services you already know how to provide.
+              Use a job seeker profile to list a service. Show customers what you offer, how much it costs and when you can deliver.
             </p>
 
             <div className="space-y-3 sm:space-y-4 mb-8 sm:mb-10">
@@ -66,8 +66,8 @@ const ForProviders = () => {
               ))}
             </div>
 
-            <a href="#contact" className="inline-flex items-center gap-2 px-6 sm:px-8 py-3.5 sm:py-4 bg-emerald-500 text-white rounded-full font-semibold text-base sm:text-lg hover:bg-emerald-600 transition-all hover:scale-105 shadow-xl shadow-emerald-500/25">
-              Become a Service Provider <ArrowRight size={18} />
+            <a href="/app" className="inline-flex items-center gap-2 px-6 sm:px-8 py-3.5 sm:py-4 bg-emerald-500 text-white rounded-full font-semibold text-base sm:text-lg hover:bg-emerald-600 transition-all hover:scale-105 shadow-xl shadow-emerald-500/25">
+              Get the Android app <ArrowRight size={18} />
             </a>
           </FadeIn>
 
@@ -76,7 +76,7 @@ const ForProviders = () => {
               <div className="bg-slate-800 rounded-2xl sm:rounded-3xl p-5 sm:p-6 shadow-2xl border border-slate-700">
                 <div className="flex items-center justify-between mb-4 sm:mb-6">
                   <div>
-                    <h3 className="text-white font-bold text-base sm:text-lg">Provider Dashboard</h3>
+                    <h3 className="text-white font-bold text-base sm:text-lg">Example orders</h3>
                     <p className="text-slate-400 text-xs sm:text-sm">Welcome back, Thabo</p>
                   </div>
                   <div className="w-9 h-9 sm:w-10 sm:h-10 bg-emerald-500 rounded-full flex items-center justify-center">
@@ -121,19 +121,6 @@ const ForProviders = () => {
                 </div>
               </div>
 
-              <motion.div
-                animate={{ y: [0, -8, 0] }}
-                transition={{ duration: 3, repeat: Infinity }}
-                className="absolute -top-3 sm:-top-4 -right-3 sm:-right-4 bg-emerald-500 text-white rounded-xl sm:rounded-2xl p-3 sm:p-4 shadow-xl"
-              >
-                <div className="flex items-center gap-2">
-                  <TrendingUp size={18} />
-                  <div>
-                    <p className="text-xs text-emerald-100">This Month</p>
-                    <p className="font-bold text-sm">+24% Growth</p>
-                  </div>
-                </div>
-              </motion.div>
             </div>
           </FadeIn>
         </div>

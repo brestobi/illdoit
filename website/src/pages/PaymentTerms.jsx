@@ -3,22 +3,23 @@ import LegalLayout from './LegalLayout'
 
 const PaymentTerms = () => {
   return (
-    <LegalLayout title="Payment Terms" lastUpdated="May 2026">
+    <LegalLayout title="Payment Terms" lastUpdated="December 2026">
       <div className="space-y-8">
         <section>
           <p className="text-lg text-slate-600 mb-4">
-            These Payment Terms govern transactions made through IllDoIt. By making a payment on our platform, you agree to these terms.
+            These Payment Terms govern transactions made through IllDOIT. By making a payment on our platform, you agree to these terms.
           </p>
         </section>
 
         <section>
           <h2 className="text-xl font-bold text-slate-900 mb-4">1. Payment Processing</h2>
-          <p>All payments are processed through secure third-party payment gateways, including PayFast or similar providers. IllDoIt does not store full card or banking details.</p>
+          <p>Yoco processes wallet deposits. Only confirmed deposits increase the available balance. IllDOIT collects bank details when you request a withdrawal.</p>
         </section>
 
         <section>
           <h2 className="text-xl font-bold text-slate-900 mb-4">2. Customer Payments</h2>
-          <p>Customers agree to pay the full amount displayed before confirming a service booking. Payments may include service fees, platform fees, or provider charges.</p>
+          <p>IllDOIT reserves the full job budget in the employer’s wallet before publishing a job. Cancelling an open job before hiring or letting it expire without a hire returns the reserved amount to the wallet.</p>
+          <p>When you confirm a service booking, IllDOIT reserves the displayed amount in your wallet. Payments may include service fees, platform fees or provider charges.</p>
         </section>
 
         <section>
@@ -40,7 +41,7 @@ const PaymentTerms = () => {
             <li>Platform verification processes</li>
             <li>Payment processor policies</li>
           </ul>
-          <p className="mt-3">IllDoIt reserves the right to mediate disputes but does not act as a financial guarantor.</p>
+          <p className="mt-3">IllDOIT reserves the right to mediate disputes but does not act as a financial guarantor.</p>
         </section>
 
         <section>
@@ -50,7 +51,7 @@ const PaymentTerms = () => {
 
         <section>
           <h2 className="text-xl font-bold text-slate-900 mb-4">7. Fees</h2>
-          <p>IllDoIt may apply service or platform fees, which will always be disclosed before payment confirmation.</p>
+          <p>IllDOIT may apply service or platform fees, which will always be disclosed before payment confirmation.</p>
         </section>
 
         <section>

@@ -24,32 +24,32 @@ const FAQ = () => {
 
   const faqs = [
     {
-      question: "How does IllDoIt work?",
-      answer: "IllDoIt connects you with trusted local service providers. Simply post a task describing what you need, browse available providers in your area, and book the one that fits your needs. You can track progress in real-time and pay securely through the app once the job is done."
+      question: "Which profile should I choose?",
+      answer: "Use a job seeker profile to apply for jobs or offer services. Choose individual employer to hire for yourself, or organisation to post on behalf of a business or group."
     },
     {
-      question: "Is payment secure?",
-      answer: "Absolutely. We use PayFast, South Africa's leading payment gateway, to process all transactions. Your payment information is encrypted and never stored on our servers. Funds are held securely until the task is completed to your satisfaction."
+      question: "What happens to my job budget?",
+      answer: "Add money to your wallet through Yoco. IllDOIT reserves the full budget before your job appears. If the job expires or you cancel it before hiring anyone, the reserved amount returns to your wallet."
     },
     {
-      question: "How are service providers verified?",
-      answer: "All service providers undergo a rigorous verification process including identity verification, background checks, skill assessments, and reference checks. We also monitor ratings and reviews from every completed task to maintain quality standards."
+      question: "When do I need to verify my identity?",
+      answer: "You need an identity check to post a job, apply for in-person work, publish a service or book one. For an organisation, the check covers the person managing its profile."
     },
     {
-      question: "What services are available?",
-      answer: "We offer a wide range of services including cleaning, handyman work, deliveries, gardening, moving assistance, errands, freelance work, and home maintenance. New service categories are added regularly based on community demand."
+      question: "How is a service different from a job?",
+      answer: "For a job, the employer sets a budget and compares bids. For a service, the provider sets a price and delivery time. You can review these details before reserving the amount and following progress in your orders."
     },
     {
-      question: "When will the app launch?",
-      answer: "IllDoIt is currently in beta testing in select South African cities. We're planning a full public launch in Q3 2026. Join our waitlist to be notified when we launch in your area."
+      question: "How do I get the app?",
+      answer: "The Android preview is available from the Get App page. Download the APK, install it and confirm your email with the six-digit code when you register."
     },
     {
-      question: "How do providers get paid?",
-      answer: "Service providers receive payments directly to their linked bank accounts within 2-3 business days after task completion. We handle all the payment processing, invoicing, and tax documentation."
+      question: "How do I withdraw money?",
+      answer: "Open your wallet to check your available balance. Verify your identity, enter the amount and bank details, then review your withdrawal request. Track its status in the wallet."
     },
     {
-      question: "Is IllDoIt available across South Africa?",
-      answer: "We're currently active in major metropolitan areas including Johannesburg, Cape Town, Durban, Pretoria, and Port Elizabeth. We're rapidly expanding to cover more cities and towns across South Africa."
+      question: "Can I work remotely?",
+      answer: "Yes. Look for jobs labelled Remote. In-person jobs and local services depend on what people post in your area."
     }
   ]
 
@@ -64,7 +64,7 @@ const FAQ = () => {
             Frequently Asked Questions
           </h2>
           <p className="text-base sm:text-lg text-slate-600 px-2">
-            Everything you need to know about IllDoIt.
+            Everything you need to know about IllDOIT.
           </p>
         </FadeIn>
 

@@ -21,14 +21,14 @@ const FadeIn = ({ children, delay = 0, className = "" }) => {
 
 const WhyChoose = () => {
   const features = [
-    { icon: CreditCard, title: "Secure Payments", description: "PayFast integration for safe, encrypted transactions" },
-    { icon: Shield, title: "Verified Providers", description: "Rigorous background checks and identity verification" },
-    { icon: Clock, title: "Real-Time Booking", description: "Instant booking with live availability updates" },
-    { icon: Zap, title: "Fast Response Times", description: "Average response time under 5 minutes" },
-    { icon: TrendingUp, title: "Affordable Pricing", description: "Competitive rates with transparent pricing" },
-    { icon: Users, title: "Trusted Community", description: "Ratings and reviews from verified customers" },
-    { icon: Smartphone, title: "Easy-to-Use Platform", description: "Intuitive app design for seamless experience" },
-    { icon: Heart, title: "Mobile Friendly", description: "Fully responsive on all devices and screen sizes" }
+    { icon: CreditCard, title: "Job budgets", description: "Employers reserve the budget before posting a job." },
+    { icon: Shield, title: "Identity checks", description: "Verify your identity before applying for in-person work." },
+    { icon: Clock, title: "Delivery times", description: "Check how long a service takes before you book." },
+    { icon: Zap, title: "Job alerts", description: "Turn on notifications for updates about your work." },
+    { icon: TrendingUp, title: "Your bid", description: "Propose a price in rand when you apply." },
+    { icon: Users, title: "Shortlists", description: "Keep track of the applicants you want to consider." },
+    { icon: Smartphone, title: "Job chats", description: "Discuss the work and share updates in the app." },
+    { icon: Heart, title: "Saved jobs", description: "Bookmark an opening on your phone and return to it later." }
   ]
 
   return (
@@ -39,10 +39,10 @@ const WhyChoose = () => {
             Why Us
           </span>
           <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-slate-900 mb-4">
-            Why Choose IllDoIt
+            Why Choose IllDOIT
           </h2>
           <p className="text-base sm:text-lg text-slate-600 max-w-2xl mx-auto px-2">
-            Built with trust, security, and convenience at its core.
+            Tools for finding work, hiring and managing orders.
           </p>
         </FadeIn>
 

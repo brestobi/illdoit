@@ -2,7 +2,7 @@ import { Logo, ManageFiles } from '@/components/WorkFiles';
 import { SymbolArt } from '@/components/Visuals';
 import { router } from 'expo-router';
 import { Bookmark, Building2, ShieldCheck, ChevronRight, Pencil, Wallet } from 'lucide-react-native';
-import { StyleSheet, View } from 'react-native';
+import { Alert, Linking, StyleSheet, View } from 'react-native';
 import { isRole, RoleBadge } from '@/auth/roles';
 import { SignOut } from '@/auth/forms';
 import { useAccount } from '@/auth/account';
@@ -10,6 +10,26 @@ import { NotificationsButton } from '@/inbox/Badge';
 import { Button, Copy, Location, Page, shared, Tap } from '@/components/ui';
 import { usePreferences } from '@/marketplace/preferences';
 import { color, radius, space } from '@/theme';
+
+function requestDeletion() {
+  const subject = encodeURIComponent('Delete my IllDOIT account');
+  const body = encodeURIComponent('Please delete my IllDOIT account and its associated personal data.');
+  Alert.alert(
+    'Request account deletion',
+    'Send the request from your registered email to support@illdoit.space. Support will verify ownership before deleting your account and associated data. Some records may be retained for legal obligations or unresolved disputes.',
+    [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Open email',
+        onPress: () => {
+          void Linking.openURL(`mailto:support@illdoit.space?subject=${subject}&body=${body}`).catch(() =>
+            Alert.alert('Email support@illdoit.space', 'Ask us to delete your IllDOIT account and associated data. Use the email linked to your account.'),
+          );
+        },
+      },
+    ],
+  );
+}
 
 export default function Profile() {
   const { saved } = usePreferences();
@@ -124,7 +144,23 @@ export default function Profile() {
           <ChevronRight size={20} color={color.ink} />
         </Tap>
       )}
-      {session && <SignOut />}
+      <Tap style={styles.wallet} onPress={() => {
+        void Linking.openURL('https://illdoit.space/privacy').catch(() =>
+          Alert.alert('Privacy policy', 'Visit https://illdoit.space/privacy in your browser.'),
+        );
+      }}>
+        <Copy variant="label" style={{ flex: 1 }}>Privacy policy</Copy>
+        <ChevronRight size={20} color={color.ink} />
+      </Tap>
+      {session && (
+        <>
+          <Tap style={styles.wallet} onPress={requestDeletion}>
+            <Copy variant="label" style={{ flex: 1 }}>Delete account and data</Copy>
+            <ChevronRight size={20} color={color.ink} />
+          </Tap>
+          <SignOut />
+        </>
+      )}
     </Page>
   );
 }

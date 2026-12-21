@@ -1,7 +1,7 @@
 {
-  "name": "IllDoIt - On-Demand Services South Africa",
-  "short_name": "IllDoIt",
-  "description": "Book trusted local service providers for cleaning, handyman, delivery, gardening, moving & more. Secure PayFast payments.",
+  "name": "IllDOIT | Jobs and services in South Africa",
+  "short_name": "IllDOIT",
+  "description": "Find local and remote jobs in South Africa. Apply with a bid, post a job as an individual or organisation, or book a service through IllDOIT.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#ffffff",
@@ -11,45 +11,14 @@
   "lang": "en-ZA",
   "icons": [
     {
-      "src": "/icon-192x192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any maskable"
-    },
-    {
-      "src": "/icon-512x512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any maskable"
+      "src": "/logo.png",
+      "sizes": "1024x1024",
+      "type": "image/png"
     }
   ],
-  "categories": ["business", "lifestyle", "productivity"],
-  "screenshots": [
-    {
-      "src": "/screenshot-1.jpg",
-      "sizes": "1280x720",
-      "type": "image/jpeg",
-      "form_factor": "wide",
-      "label": "IllDoIt Home Screen"
-    },
-    {
-      "src": "/screenshot-2.jpg",
-      "sizes": "1280x720",
-      "type": "image/jpeg",
-      "form_factor": "wide",
-      "label": "Book a Service on IllDoIt"
-    }
-  ],
-  "related_applications": [
-    {
-      "platform": "play",
-      "url": "https://play.google.com/store/apps/details?id=space.illdoit.app",
-      "id": "space.illdoit.app"
-    },
-    {
-      "platform": "itunes",
-      "url": "https://apps.apple.com/app/illdoit/id123456789"
-    }
-  ],
-  "prefer_related_applications": true
+  "categories": [
+    "business",
+    "lifestyle",
+    "productivity"
+  ]
 }

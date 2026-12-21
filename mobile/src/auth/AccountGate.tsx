@@ -14,7 +14,7 @@ export function AccountGate({ children }: { children: ReactNode }) {
     return (
       <Page>
         <Empty icon={ShieldAlert} title={profile ? 'Account unavailable' : 'Couldn’t load your profile'}
-          body={profile ? 'Contact support@illdoit.co.za for help with this account.' : 'Check your connection and try again.'}>
+          body={profile ? 'Contact support@illdoit.space for help with this account or to request account deletion.' : 'Check your connection and try again.'}>
           <Button label="Try again" onPress={() => void reload()} />
           <SignOut />
         </Empty>

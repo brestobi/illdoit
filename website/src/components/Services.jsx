@@ -1,6 +1,6 @@
 import React, { useRef } from 'react'
 import { motion, useInView } from 'framer-motion'
-import { Sparkles, Wrench, Truck, Flower2, TruckIcon, ClipboardList, Briefcase, Home, ArrowRight } from 'lucide-react'
+import { Sparkles, Wrench, Truck, Flower2, TruckIcon, ClipboardList, Briefcase, Home } from 'lucide-react'
 
 const FadeIn = ({ children, delay = 0, className = "" }) => {
   const ref = useRef(null)
@@ -21,7 +21,7 @@ const FadeIn = ({ children, delay = 0, className = "" }) => {
 
 const Services = () => {
   const serviceList = [
-    { icon: Sparkles, title: "Cleaning Services", description: "Professional home and office cleaning by vetted experts.", color: "from-emerald-500 to-teal-500" },
+    { icon: Sparkles, title: "Cleaning Services", description: "Home and office cleaning, from a weekly tidy to a deep clean.", color: "from-emerald-500 to-teal-500" },
     { icon: Wrench, title: "Handyman Services", description: "Skilled tradespeople for repairs, installations, and maintenance.", color: "from-blue-500 to-indigo-500" },
     { icon: Truck, title: "Delivery Assistance", description: "Reliable pickup and delivery services for packages and furniture.", color: "from-orange-500 to-red-500" },
     { icon: Flower2, title: "Gardening Services", description: "Expert gardeners for lawn care, landscaping, and pruning.", color: "from-green-500 to-emerald-500" },
@@ -36,13 +36,13 @@ const Services = () => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <FadeIn className="text-center mb-12 sm:mb-16">
           <span className="inline-block px-4 py-1.5 rounded-full bg-emerald-50 text-emerald-600 text-sm font-semibold mb-4">
-            What We Offer
+            Service listings
           </span>
           <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-slate-900 mb-4">
-            Our Services
+            Explore services
           </h2>
           <p className="text-base sm:text-lg text-slate-600 max-w-2xl mx-auto px-2">
-            Whatever you need done, we have skilled professionals ready to help.
+            Browse services by category. Each listing has a price and delivery time. Availability depends on what providers offer.
           </p>
         </FadeIn>
 
@@ -58,9 +58,6 @@ const Services = () => {
                 </div>
                 <h3 className="text-base sm:text-lg font-bold text-slate-900 mb-2">{service.title}</h3>
                 <p className="text-sm text-slate-600 leading-relaxed flex-1">{service.description}</p>
-                <div className="mt-3 sm:mt-4 flex items-center text-sm font-semibold text-blue-600 group-hover:gap-2 transition-all">
-                  Learn more <ArrowRight size={16} className="ml-1 opacity-0 group-hover:opacity-100 transition-opacity" />
-                </div>
               </motion.div>
             </FadeIn>
           ))}

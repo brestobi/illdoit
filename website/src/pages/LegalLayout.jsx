@@ -13,7 +13,7 @@ const LegalLayout = ({ title, children, lastUpdated = "May 2026" }) => {
               <div className="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center">
                 <span className="font-bold text-sm text-white">I</span>
               </div>
-              <span className="text-lg font-bold text-white">IllDoIt</span>
+              <span className="text-lg font-bold text-white">IllDOIT</span>
             </Link>
             <Link 
               to="/" 
@@ -52,9 +52,10 @@ const LegalLayout = ({ title, children, lastUpdated = "May 2026" }) => {
       <footer className="bg-slate-50 border-t border-slate-200 mt-16">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 py-8">
           <div className="flex flex-col sm:flex-row justify-between items-center gap-4 text-sm text-slate-500">
-            <p>&copy; 2026 IllDoIt. All rights reserved.</p>
-            <div className="flex gap-6">
+            <p>&copy; 2026 IllDOIT. All rights reserved.</p>
+            <div className="flex flex-wrap justify-center gap-4">
               <Link to="/privacy" className="hover:text-blue-600 transition-colors">Privacy</Link>
+              <Link to="/delete-account" className="hover:text-blue-600 transition-colors">Delete account</Link>
               <Link to="/tncs" className="hover:text-blue-600 transition-colors">Terms</Link>
               <Link to="/cooky" className="hover:text-blue-600 transition-colors">Cookies</Link>
               <Link to="/legal" className="hover:text-blue-600 transition-colors">Legal</Link>

@@ -7,18 +7,18 @@ const LegalInfo = () => {
       <div className="space-y-8">
         <section>
           <p className="text-lg text-slate-600 mb-4">
-            IllDoIt ("we", "us", "our") operates a digital marketplace platform that connects customers seeking services with independent service providers.
+            IllDOIT ("we", "us", "our") operates a digital marketplace platform that connects customers seeking services with independent service providers.
           </p>
         </section>
 
         <section>
           <h2 className="text-xl font-bold text-slate-900 mb-4">Platform Nature</h2>
-          <p>By using IllDoIt, all users agree to the terms, policies, and conditions outlined across our legal documents, including the Terms of Service, Privacy Policy, Cookie Policy, and Payment Terms.</p>
+          <p>By using IllDOIT, all users agree to the terms, policies, and conditions outlined across our legal documents, including the Terms of Service, Privacy Policy, Cookie Policy, and Payment Terms.</p>
         </section>
 
         <section>
           <h2 className="text-xl font-bold text-slate-900 mb-4">Intermediary Role</h2>
-          <p>IllDoIt acts strictly as a technology platform and intermediary. We do not directly provide, supervise, or guarantee services performed by independent service providers listed on the platform.</p>
+          <p>IllDOIT acts strictly as a technology platform and intermediary. We do not directly provide, supervise, or guarantee services performed by independent service providers listed on the platform.</p>
         </section>
 
         <section>
@@ -28,7 +28,7 @@ const LegalInfo = () => {
 
         <section>
           <h2 className="text-xl font-bold text-slate-900 mb-4">Policy Updates</h2>
-          <p>IllDoIt reserves the right to update these legal documents at any time. Continued use of the platform constitutes acceptance of such updates.</p>
+          <p>IllDOIT reserves the right to update these legal documents at any time. Continued use of the platform constitutes acceptance of such updates.</p>
         </section>
 
         <section>
@@ -36,7 +36,7 @@ const LegalInfo = () => {
           <div className="grid sm:grid-cols-2 gap-4">
             {[
               { title: "Privacy Policy", desc: "How we collect, use, and protect your data", path: "/privacy" },
-              { title: "Terms of Service", desc: "Rules for using the IllDoIt platform", path: "/tncs" },
+              { title: "Terms of Service", desc: "Rules for using the IllDOIT platform", path: "/tncs" },
               { title: "Cookie Policy", desc: "How we use cookies and tracking", path: "/cooky" },
               { title: "Payment Terms", desc: "Rules for transactions and payouts", path: "/paymentterms" },
             ].map((doc, i) => (

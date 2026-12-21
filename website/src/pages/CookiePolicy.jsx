@@ -7,7 +7,7 @@ const CookiePolicy = () => {
       <div className="space-y-8">
         <section>
           <p className="text-lg text-slate-600 mb-4">
-            IllDoIt uses cookies and similar tracking technologies to improve platform performance, security, and user experience.
+            IllDOIT uses cookies and similar tracking technologies to improve platform performance, security, and user experience.
           </p>
         </section>
 

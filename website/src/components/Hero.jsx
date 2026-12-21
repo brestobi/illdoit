@@ -1,13 +1,6 @@
 import React from 'react'
 import { motion, useScroll, useTransform } from 'framer-motion'
-import { Sparkles, Shield, CheckCircle, Zap, ArrowRight, Search, Clock, MapPin, Star, Wrench, Truck, Flower2, Download, Apple } from 'lucide-react'
-
-// Google Play SVG Icon
-const GooglePlayIcon = ({ size = 18 }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor">
-    <path d="M3.609 1.814L13.792 12 3.61 22.186a.996.996 0 0 1-.61-.92V2.734a1 1 0 0 1 .609-.92zm10.89 10.893l2.302 2.302-10.937 6.333 8.635-8.635zm3.199-3.198l2.807 1.626a1 1 0 0 1 0 1.73l-2.808 1.626L15.206 12l2.492-2.491zM5.864 2.658L16.8 8.99l-2.302 2.302-8.634-8.634z"/>
-  </svg>
-)
+import { Sparkles, Shield, CheckCircle, Zap, ArrowRight, Search, Clock, MapPin, Star, Wrench, Truck, Flower2 } from 'lucide-react'
 
 const Hero = () => {
   const { scrollY } = useScroll()
@@ -29,7 +22,7 @@ const Hero = () => {
             <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8 }}>
               <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 border border-white/20 text-white/90 text-sm font-medium mb-6 sm:mb-8">
                 <Sparkles size={16} className="text-emerald-400" />
-                Now Serving South Africa
+                Built for South Africa
               </div>
             </motion.div>
 
@@ -39,9 +32,8 @@ const Hero = () => {
               transition={{ duration: 0.8, delay: 0.1 }}
               className="text-3xl sm:text-5xl lg:text-6xl xl:text-7xl font-bold text-white leading-tight mb-4 sm:mb-6"
             >
-              Need Something{" "}
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-emerald-400">Done?</span>
-              <br />IllDoIt.
+              Find work.{" "}
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-emerald-400">Hire help.</span>
             </motion.h1>
 
             <motion.p
@@ -50,7 +42,7 @@ const Hero = () => {
               transition={{ duration: 0.8, delay: 0.2 }}
               className="text-base sm:text-lg md:text-xl text-slate-300 mb-8 sm:mb-10 max-w-xl mx-auto lg:mx-0 leading-relaxed px-2 sm:px-0"
             >
-              Connect with trusted local service providers for cleaning, deliveries, handyman work, gardening, moving assistance, errands, and more.
+              Apply for jobs nearby or work remotely. Hiring for yourself or an organisation? Post a job with a budget, compare bids or book a service.
             </motion.p>
 
             {/* CTA Buttons */}
@@ -60,59 +52,11 @@ const Hero = () => {
               transition={{ duration: 0.8, delay: 0.3 }}
               className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center lg:justify-start mb-6 sm:mb-8"
             >
-              <a href="#contact" className="px-6 sm:px-8 py-3.5 sm:py-4 bg-blue-600 text-white rounded-full font-semibold text-base sm:text-lg hover:bg-blue-700 transition-all hover:scale-105 shadow-xl shadow-blue-600/25 flex items-center justify-center gap-2">
-                Get Started <ArrowRight size={18} />
+              <a href="/app" className="px-6 sm:px-8 py-3.5 sm:py-4 bg-blue-600 text-white rounded-full font-semibold text-base sm:text-lg hover:bg-blue-700 transition-all hover:scale-105 shadow-xl shadow-blue-600/25 flex items-center justify-center gap-2">
+                Get the Android app <ArrowRight size={18} />
               </a>
-              <a href="#providers" className="px-6 sm:px-8 py-3.5 sm:py-4 bg-white/10 text-white border border-white/20 rounded-full font-semibold text-base sm:text-lg hover:bg-white/20 transition-all hover:scale-105 flex items-center justify-center gap-2">
-                Become a Provider
-              </a>
-            </motion.div>
-
-            {/* App Download Buttons */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.4 }}
-              className="flex flex-col sm:flex-row gap-2 sm:gap-3 justify-center lg:justify-start mb-8 sm:mb-12"
-            >
-              {/* Google Play */}
-              <a 
-                href="https://play.google.com/store/apps/details?id=space.illdoit.app"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-2.5 sm:py-3 bg-white text-slate-900 rounded-xl font-semibold text-sm hover:bg-slate-100 transition-all hover:scale-105 shadow-lg"
-              >
-                <GooglePlayIcon size={18} />
-                <div className="text-left leading-none">
-                  <div className="text-[9px] text-slate-500 uppercase tracking-wide">Get it on</div>
-                  <div className="text-sm font-bold">Google Play</div>
-                </div>
-              </a>
-
-              {/* iOS App Store */}
-              <a 
-                href="https://apps.apple.com/app/illdoit/id123456789"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-2.5 sm:py-3 bg-white text-slate-900 rounded-xl font-semibold text-sm hover:bg-slate-100 transition-all hover:scale-105 shadow-lg"
-              >
-                <Apple size={18} />
-                <div className="text-left leading-none">
-                  <div className="text-[9px] text-slate-500 uppercase tracking-wide">Download on</div>
-                  <div className="text-sm font-bold">App Store</div>
-                </div>
-              </a>
-
-              {/* Direct APK - Gold */}
-              <a 
-                href="/app" 
-                className="group inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-2.5 sm:py-3 bg-gradient-to-r from-yellow-400 via-yellow-500 to-amber-500 text-slate-900 rounded-xl font-bold text-sm hover:from-yellow-300 hover:via-yellow-400 hover:to-amber-400 transition-all hover:scale-105 shadow-lg shadow-yellow-500/30 border border-yellow-300"
-              >
-                <Download size={16} className="group-hover:animate-bounce" />
-                <div className="text-left leading-none">
-                  <div className="text-[9px] text-amber-800 uppercase tracking-wide">Direct</div>
-                  <div className="text-sm font-bold">Download APK</div>
-                </div>
+              <a href="#profiles" className="px-6 sm:px-8 py-3.5 sm:py-4 bg-white/10 text-white border border-white/20 rounded-full font-semibold text-base sm:text-lg hover:bg-white/20 transition-all hover:scale-105 flex items-center justify-center gap-2">
+                Choose a profile
               </a>
             </motion.div>
 
@@ -123,9 +67,9 @@ const Hero = () => {
               transition={{ duration: 1, delay: 0.6 }}
               className="flex flex-wrap items-center justify-center lg:justify-start gap-4 sm:gap-6 text-xs sm:text-sm text-slate-400"
             >
-              <span className="flex items-center gap-1.5 sm:gap-2"><Shield size={14} className="text-emerald-400" /> Secure Payments</span>
-              <span className="flex items-center gap-1.5 sm:gap-2"><CheckCircle size={14} className="text-blue-400" /> Verified Providers</span>
-              <span className="flex items-center gap-1.5 sm:gap-2"><Zap size={14} className="text-yellow-400" /> Fast Service</span>
+              <span className="flex items-center gap-1.5 sm:gap-2"><Shield size={14} className="text-emerald-400" /> Reserved budgets</span>
+              <span className="flex items-center gap-1.5 sm:gap-2"><CheckCircle size={14} className="text-blue-400" /> Identity checks</span>
+              <span className="flex items-center gap-1.5 sm:gap-2"><Zap size={14} className="text-yellow-400" /> Remote jobs</span>
             </motion.div>
           </div>
 
@@ -150,7 +94,7 @@ const Hero = () => {
 
                     <div className="flex items-center justify-between mb-6">
                       <div>
-                        <p className="text-xs text-slate-500">Good Morning</p>
+                        <p className="text-xs text-slate-500">Example listing</p>
                         <h3 className="font-bold text-slate-900">Find a Service</h3>
                       </div>
                       <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
@@ -239,9 +183,9 @@ const Hero = () => {
                       <div key={i} className="w-5 h-5 sm:w-6 sm:h-6 bg-gradient-to-br from-blue-400 to-emerald-400 rounded-full border-2 border-white" />
                     ))}
                   </div>
-                  <span className="text-xs text-slate-500">+2.4k</span>
+                  <span className="text-xs text-slate-500">Shortlist</span>
                 </div>
-                <p className="text-xs text-slate-600 font-medium">Active Providers</p>
+                <p className="text-xs text-slate-600 font-medium">Compare bids</p>
               </motion.div>
             </div>
           </motion.div>

@@ -3,22 +3,22 @@ import LegalLayout from './LegalLayout'
 
 const TermsOfService = () => {
   return (
-    <LegalLayout title="Terms of Service" lastUpdated="May 2026">
+    <LegalLayout title="Terms of Service" lastUpdated="December 2026">
       <div className="space-y-8">
         <section>
           <p className="text-lg text-slate-600 mb-4">
-            By accessing or using IllDoIt, you agree to these Terms of Service. If you do not agree, please do not use the platform.
+            By accessing or using IllDOIT, you agree to these Terms of Service. If you do not agree, please do not use the platform.
           </p>
         </section>
 
         <section>
           <h2 className="text-xl font-bold text-slate-900 mb-4">1. Platform Role</h2>
-          <p>IllDoIt is a digital marketplace that connects customers with independent service providers. We do not employ service providers. Providers operate as independent contractors responsible for their own work, conduct, and compliance with applicable laws. IllDoIt is not responsible for the actions, quality, timing, or outcomes of services performed by providers.</p>
+          <p>IllDOIT is a digital marketplace that connects customers with independent service providers. We do not employ service providers. Providers operate as independent contractors responsible for their own work, conduct, and compliance with applicable laws. IllDOIT is not responsible for the actions, quality, timing, or outcomes of services performed by providers.</p>
         </section>
 
         <section>
           <h2 className="text-xl font-bold text-slate-900 mb-4">2. Eligibility</h2>
-          <p>Users must be at least 18 years old to use the platform. By using IllDoIt, you confirm that all information provided is accurate and truthful.</p>
+          <p>Users must be at least 18 years old to use the platform. By using IllDOIT, you confirm that all information provided is accurate and truthful.</p>
         </section>
 
         <section>
@@ -28,12 +28,12 @@ const TermsOfService = () => {
 
         <section>
           <h2 className="text-xl font-bold text-slate-900 mb-4">4. Service Agreements</h2>
-          <p>All agreements for services are made directly between users and service providers via the platform. IllDoIt only facilitates discovery, communication, and payment processing.</p>
+          <p>All agreements for services are made directly between users and service providers via the platform. IllDOIT only facilitates discovery, communication, and payment processing.</p>
         </section>
 
         <section>
           <h2 className="text-xl font-bold text-slate-900 mb-4">5. Payments</h2>
-          <p>Payments are processed securely through third-party providers such as PayFast. Funds are released according to platform rules after service completion. Disputes may be reviewed but IllDoIt does not guarantee refunds unless required by law or payment provider rules.</p>
+          <p>Yoco processes wallet deposits. IllDOIT reserves funds for job posts and service bookings as described in the <a className="text-blue-700 underline" href="/paymentterms">payment terms</a>. Funds are released according to platform rules after service completion. Disputes may be reviewed but IllDOIT does not guarantee refunds unless required by law or payment provider rules.</p>
         </section>
 
         <section>
@@ -63,7 +63,7 @@ const TermsOfService = () => {
           <h2 className="text-xl font-bold text-slate-900 mb-4">8. Limitation of Liability</h2>
           <p className="mb-3">To the maximum extent permitted by law:</p>
           <ul className="list-disc pl-6 space-y-2 text-slate-600">
-            <li>IllDoIt is not liable for damages arising from user interactions</li>
+            <li>IllDOIT is not liable for damages arising from user interactions</li>
             <li>We are not responsible for service quality or outcomes</li>
             <li>We are not liable for delays, losses, or disputes between users and providers</li>
           </ul>

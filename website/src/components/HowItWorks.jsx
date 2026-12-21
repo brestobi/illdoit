@@ -23,22 +23,22 @@ const HowItWorks = () => {
   const steps = [
     {
       icon: ClipboardList,
-      title: "Post a Task",
-      description: "Tell us what you need done and where you need help. Describe your task in detail and set your budget.",
+      title: "Post a job",
+      description: "Describe the work, set a deadline and choose a budget. IllDOIT reserves that amount from your wallet before the job goes live.",
       color: "bg-blue-100 text-blue-600",
       step: "01"
     },
     {
       icon: Users,
-      title: "Get Matched",
-      description: "Connect with nearby trusted service providers available to help. Browse profiles, reviews, and ratings.",
+      title: "Compare bids",
+      description: "Review proposals and bids, shortlist applicants and choose someone for the job.",
       color: "bg-emerald-100 text-emerald-600",
       step: "02"
     },
     {
       icon: Shield,
-      title: "Get It Done",
-      description: "Track progress and pay securely once the task is completed. Your satisfaction is our priority.",
+      title: "Review the work",
+      description: "Keep track of progress in chat. Review the finished work before you confirm completion.",
       color: "bg-purple-100 text-purple-600",
       step: "03"
     }
@@ -55,7 +55,7 @@ const HowItWorks = () => {
             How It Works
           </h2>
           <p className="text-base sm:text-lg text-slate-600 max-w-2xl mx-auto px-2">
-            Getting help has never been easier. Three simple steps to get your tasks done.
+            How to hire someone as an individual or on behalf of an organisation.
           </p>
         </FadeIn>
 

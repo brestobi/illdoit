@@ -13,7 +13,7 @@ const BIMILogo = () => {
               <div className="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center">
                 <span className="font-bold text-sm text-white">I</span>
               </div>
-              <span className="text-lg font-bold text-white">IllDoIt</span>
+              <span className="text-lg font-bold text-white">IllDOIT</span>
             </Link>
             <Link 
               to="/" 
@@ -47,7 +47,7 @@ const BIMILogo = () => {
             <div className="bg-white rounded-2xl p-8 sm:p-12 shadow-lg mb-8">
               <img 
                 src="/logo.svg" 
-                alt="IllDoIt BIMI Logo" 
+                alt="IllDOIT BIMI Logo" 
                 className="w-32 h-32 sm:w-48 sm:h-48 object-contain"
               />
             </div>
@@ -149,7 +149,7 @@ const BIMILogo = () => {
       <footer className="bg-slate-50 border-t border-slate-200 mt-16">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 py-8">
           <div className="flex flex-col sm:flex-row justify-between items-center gap-4 text-sm text-slate-500">
-            <p>&copy; 2026 IllDoIt. All rights reserved.</p>
+            <p>&copy; 2026 IllDOIT. All rights reserved.</p>
             <div className="flex gap-6">
               <Link to="/privacy" className="hover:text-blue-600 transition-colors">Privacy</Link>
               <Link to="/tncs" className="hover:text-blue-600 transition-colors">Terms</Link>

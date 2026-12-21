@@ -21,7 +21,7 @@ function Listing({ id }) {
     async function load() {
       const url = new URL('/rest/v1/jobs', project)
       url.search = new URLSearchParams({
-        select: 'title,category,budget,job_type,location,deadline',
+        select: 'title,category,budget,job_type,deadline',
         id: 'eq.' + id,
         status: 'eq.open',
         deadline: 'gt.now',
@@ -51,14 +51,13 @@ function Listing({ id }) {
           to="/"
           className="flex items-center gap-3 bg-[#191c21] px-6 py-5 text-xl font-extrabold text-white"
         >
-          <Check className="rounded-xl bg-[#ffce39] p-1 text-[#191c21]" size={36} strokeWidth={4} /> I’ll Do
-          It
+          <Check className="rounded-xl bg-[#ffce39] p-1 text-[#191c21]" size={36} strokeWidth={4} /> IllDOIT
         </Link>
         <div className="space-y-5 p-6" aria-live="polite">
           {job ? (
             <>
               <p className="text-sm font-semibold text-[#14674b]">
-                {job.category} · {job.job_type === 'digital' ? 'Remote' : job.location || 'In person'}
+                {job.category} · {job.job_type === 'digital' ? 'Remote' : 'In person'}
               </p>
               <h1 className="break-words text-3xl font-extrabold tracking-tight">{job.title}</h1>
               <dl className="flex flex-wrap justify-between gap-4">
@@ -91,7 +90,7 @@ function Listing({ id }) {
           )}
           {state !== 'closed' && (
             <>
-              <p>Open the listing in I’ll Do It to see the full details and apply.</p>
+              <p>Open the listing in IllDOIT to see the full details and apply.</p>
               <a
                 className="flex items-center justify-center gap-2 rounded-full bg-[#ffce39] px-5 py-4 font-bold"
                 href={'illdoit-dev:///job/' + id}
@@ -101,7 +100,7 @@ function Listing({ id }) {
             </>
           )}
           <Link className="block text-center font-bold underline underline-offset-4" to="/app">
-            Get I’ll Do It
+            Get IllDOIT
           </Link>
         </div>
       </article>

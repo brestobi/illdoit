@@ -1,13 +1,13 @@
 import React from 'react'
 import { Link } from 'react-router-dom'
-import { Mail, MapPin, Globe, Facebook, Twitter, Instagram, Linkedin } from 'lucide-react'
+import { Mail, MapPin, Globe } from 'lucide-react'
 
 const Footer = () => {
   const currentYear = new Date().getFullYear()
 
   return (
     <footer className="bg-slate-900 text-slate-300" itemScope itemType="https://schema.org/Organization">
-      <meta itemProp="name" content="IllDoIt" />
+      <meta itemProp="name" content="IllDOIT" />
       <meta itemProp="url" content="https://illdoit.space" />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
@@ -18,23 +18,11 @@ const Footer = () => {
               <div className="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center">
                 <span className="font-bold text-lg text-white">I</span>
               </div>
-              <span className="text-xl font-bold text-white">IllDoIt</span>
+              <span className="text-xl font-bold text-white">IllDOIT</span>
             </div>
             <p className="text-sm text-slate-400 leading-relaxed mb-6">
-              South Africa's trusted on-demand marketplace for everyday services. Connecting communities one task at a time. Available in Johannesburg, Cape Town, Durban, Pretoria & Port Elizabeth.
+              Find local or remote work, hire for your organisation and book services in South Africa.
             </p>
-            <div className="flex gap-3">
-              {[Facebook, Twitter, Instagram, Linkedin].map((Icon, i) => (
-                <a 
-                  key={i} 
-                  href="#" 
-                  className="w-9 h-9 rounded-lg bg-slate-800 flex items-center justify-center hover:bg-blue-600 transition-colors"
-                  aria-label={`Follow IllDoIt on ${Icon.name}`}
-                >
-                  <Icon size={16} />
-                </a>
-              ))}
-            </div>
           </div>
 
           {/* Quick Links */}
@@ -65,6 +53,7 @@ const Footer = () => {
             <ul className="space-y-3">
               {[
                 { name: "Privacy Policy", path: "/privacy" },
+                { name: "Delete account", path: "/delete-account" },
                 { name: "Terms of Service", path: "/tncs" },
                 { name: "Cookie Policy", path: "/cooky" },
                 { name: "Legal Information", path: "/legal" },
@@ -97,18 +86,12 @@ const Footer = () => {
               </li>
             </ul>
 
-            <div className="mt-6">
-              <p className="text-xs text-slate-500 mb-2">Secure Payments By</p>
-              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white/10 text-white text-xs font-semibold">
-                PayFast
-              </div>
-            </div>
           </div>
         </div>
 
         <div className="border-t border-slate-800 mt-12 pt-8 flex flex-col sm:flex-row justify-between items-center gap-4">
           <p className="text-sm text-slate-500">
-            &copy; {currentYear} IllDoIt (Pty) Ltd. All rights reserved.
+            &copy; {currentYear} IllDOIT (Pty) Ltd. All rights reserved.
           </p>
           <p className="text-sm text-slate-500">
             Made with care in South Africa

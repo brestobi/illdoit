@@ -1,13 +1,6 @@
 import React, { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Menu, X, Download, Apple } from 'lucide-react'
-
-// Google Play SVG Icon
-const GooglePlayIcon = ({ size = 16 }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor">
-    <path d="M3.609 1.814L13.792 12 3.61 22.186a.996.996 0 0 1-.61-.92V2.734a1 1 0 0 1 .609-.92zm10.89 10.893l2.302 2.302-10.937 6.333 8.635-8.635zm3.199-3.198l2.807 1.626a1 1 0 0 1 0 1.73l-2.808 1.626L15.206 12l2.492-2.491zM5.864 2.658L16.8 8.99l-2.302 2.302-8.634-8.634z"/>
-  </svg>
-)
+import { Menu, X, Download } from 'lucide-react'
 
 const Navbar = () => {
   const [isScrolled, setIsScrolled] = useState(false)
@@ -21,11 +14,11 @@ const Navbar = () => {
 
   const navLinks = [
     { name: "Home", href: "#home" },
-    { name: "Services", href: "#services" },
+    { name: "Profiles", href: "#profiles" },
     { name: "How It Works", href: "#how-it-works" },
+    { name: "Services", href: "#services" },
     { name: "Providers", href: "#providers" },
     { name: "FAQ", href: "#faq" },
-    { name: "Contact", href: "#contact" },
   ]
 
   return (
@@ -51,12 +44,12 @@ const Navbar = () => {
             <span className={`text-lg sm:text-xl font-bold tracking-tight transition-colors ${
               isScrolled ? "text-slate-900" : "text-white"
             }`}>
-              IllDoIt
+              IllDOIT
             </span>
           </a>
 
           {/* Desktop Nav */}
-          <div className="hidden md:flex items-center gap-6 lg:gap-8">
+          <div className="hidden lg:flex items-center gap-6 lg:gap-8">
             {navLinks.map((link) => (
               <a
                 key={link.name}
@@ -71,7 +64,7 @@ const Navbar = () => {
           </div>
 
           {/* CTA Buttons - Desktop */}
-          <div className="hidden md:flex items-center gap-2 sm:gap-3">
+          <div className="hidden lg:flex items-center gap-2 sm:gap-3">
             <a
               href="/app"
               className={`px-3 sm:px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all hover:scale-105 flex items-center gap-1.5 ${
@@ -91,14 +84,16 @@ const Navbar = () => {
                   : "bg-white text-blue-600 hover:bg-white/90"
               }`}
             >
-              Get Started
+              Contact us
             </a>
           </div>
 
           {/* Mobile Menu Button */}
           <button
+            aria-label="Toggle navigation"
+            aria-expanded={isMobileMenuOpen}
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            className={`md:hidden p-2 rounded-lg ${isScrolled ? "text-slate-900" : "text-white"}`}
+            className={`lg:hidden p-2 rounded-lg ${isScrolled ? "text-slate-900" : "text-white"}`}
           >
             {isMobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
           </button>
@@ -112,9 +107,9 @@ const Navbar = () => {
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
-            className="md:hidden bg-white border-t shadow-xl"
+            className="lg:hidden bg-white border-t shadow-xl"
           >
-            <div className="px-4 py-5 space-y-1">
+            <div className="max-h-[calc(100dvh-5rem)] overflow-y-auto px-4 py-5 space-y-1">
               {navLinks.map((link) => (
                 <a
                   key={link.name}
@@ -128,34 +123,12 @@ const Navbar = () => {
 
               {/* Mobile App Download Buttons */}
               <div className="pt-3 space-y-2 border-t border-slate-100 mt-2">
-                <p className="text-xs text-slate-500 px-3 pt-1">Download App</p>
-
-                <a
-                  href="https://play.google.com/store/apps/details?id=space.illdoit.app"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={() => setIsMobileMenuOpen(false)}
-                  className="flex items-center justify-center gap-2 w-full py-2.5 bg-slate-900 text-white rounded-xl font-semibold text-sm"
-                >
-                  <GooglePlayIcon size={16} /> Google Play
-                </a>
-
-                <a
-                  href="https://apps.apple.com/app/illdoit/id123456789"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={() => setIsMobileMenuOpen(false)}
-                  className="flex items-center justify-center gap-2 w-full py-2.5 bg-slate-900 text-white rounded-xl font-semibold text-sm"
-                >
-                  <Apple size={16} /> App Store
-                </a>
-
                 <a
                   href="/app"
                   onClick={() => setIsMobileMenuOpen(false)}
                   className="flex items-center justify-center gap-2 w-full py-2.5 bg-gradient-to-r from-yellow-400 to-amber-500 text-slate-900 rounded-xl font-bold text-sm"
                 >
-                  <Download size={16} /> Download APK
+                  <Download size={16} /> Get Android app
                 </a>
 
                 <a
@@ -163,7 +136,7 @@ const Navbar = () => {
                   onClick={() => setIsMobileMenuOpen(false)}
                   className="block w-full text-center bg-blue-600 text-white py-3 rounded-full font-semibold mt-2"
                 >
-                  Get Started
+                  Contact us
                 </a>
               </div>
             </div>

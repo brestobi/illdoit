@@ -3,11 +3,11 @@ import LegalLayout from './LegalLayout'
 
 const PrivacyPolicy = () => {
   return (
-    <LegalLayout title="Privacy Policy" lastUpdated="May 2026">
+    <LegalLayout title="Privacy Policy" lastUpdated="December 2026">
       <div className="space-y-8">
         <section>
           <p className="text-lg text-slate-600 mb-4">
-            IllDoIt ("we", "us", "our") respects your privacy and is committed to protecting your personal information in accordance with the <strong>Protection of Personal Information Act (POPIA)</strong> of South Africa.
+            IllDOIT ("we", "us", "our") respects your privacy and is committed to protecting your personal information in accordance with the <strong>Protection of Personal Information Act (POPIA)</strong> of South Africa.
           </p>
         </section>
 
@@ -17,9 +17,11 @@ const PrivacyPolicy = () => {
           <ul className="list-disc pl-6 space-y-2 text-slate-600">
             <li>Full name and contact details</li>
             <li>Email address and phone number</li>
-            <li>Location data (for matching services)</li>
-            <li>Profile information (users and providers)</li>
-            <li>Payment and transaction data (processed securely via third-party providers)</li>
+            <li>The town or suburb and rounded map point you publish with a job, and locations you choose to share in chat</li>
+            <li>Profile details, job posts, bids, service orders, photos and any CV you attach</li>
+            <li>Identity information and documents you submit for review</li>
+            <li>Wallet activity, payments and bank details you provide for withdrawals</li>
+            <li>Push notification tokens if you enable notifications</li>
             <li>Device, browser, and usage data</li>
             <li>Communications between users and providers via the platform</li>
           </ul>
@@ -41,14 +43,18 @@ const PrivacyPolicy = () => {
 
         <section>
           <h2 className="text-xl font-bold text-slate-900 mb-4">3. Payment Data</h2>
-          <p>IllDoIt does not store full credit card or banking details. All payments are handled by secure third-party payment processors (e.g., PayFast). We only receive confirmation and transaction status.</p>
+          <p>Yoco processes wallet deposits through its checkout. IllDOIT records deposit amounts, payment references and status. For withdrawals we collect the bank name, account holder, account number and branch code to process your request.</p>
         </section>
 
         <section>
           <h2 className="text-xl font-bold text-slate-900 mb-4">4. Sharing of Information</h2>
           <p className="mb-3">We may share limited data with:</p>
           <ul className="list-disc pl-6 space-y-2 text-slate-600">
-            <li>Service providers fulfilling your request</li>
+            <li>People viewing your public job or service listing</li>
+            <li>Employers reviewing your application, including any CV you choose to attach</li>
+            <li>People working with you on a job or order, including locations you share in chat</li>
+            <li>Hosting and notification providers that deliver app services</li>
+            <li>MyTryp when you redeem an eligible ride reward. IllDOIT checks whether a verified email address or phone number matches and returns the match result.</li>
             <li>Payment processors</li>
             <li>Identity verification or fraud prevention services</li>
             <li>Legal authorities when required by law</li>
@@ -75,11 +81,12 @@ const PrivacyPolicy = () => {
             <li>Deletion of data (where legally permitted)</li>
           </ul>
           <p className="mt-3">Requests can be sent to <a href="mailto:support@illdoit.space" className="text-blue-600 hover:underline">support@illdoit.space</a></p>
+          <p className="mt-3"><a href="/delete-account" className="text-blue-700 underline">Request deletion of your IllDOIT account and associated data</a></p>
         </section>
 
         <section>
           <h2 className="text-xl font-bold text-slate-900 mb-4">8. Data Retention</h2>
-          <p>We retain user data only as long as necessary to operate the platform or comply with legal obligations.</p>
+          <p>We retain personal data as needed to operate IllDOIT. After account deletion, we may retain limited transaction, dispute or fraud prevention records as long as needed to resolve outstanding matters or meet legal obligations.</p>
         </section>
 
         <section>

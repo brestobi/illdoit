@@ -28,7 +28,7 @@ const FounderPage = () => {
               <div className="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center">
                 <span className="font-bold text-sm text-white">I</span>
               </div>
-              <span className="text-lg font-bold text-white">IllDoIt</span>
+              <span className="text-lg font-bold text-white">IllDOIT</span>
             </Link>
             <Link 
               to="/" 
@@ -45,7 +45,7 @@ const FounderPage = () => {
         {/* Hero */}
         <FadeIn className="text-center mb-20">
           <span className="inline-block px-4 py-1.5 rounded-full bg-blue-50 text-blue-600 text-sm font-semibold mb-6">
-            The Team Behind IllDoIt
+            The Team Behind IllDOIT
           </span>
           <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-slate-900 mb-6">
             Meet the Founders
@@ -76,7 +76,7 @@ const FounderPage = () => {
                 <p className="text-blue-600 font-semibold mb-4">Chief Executive Officer (CEO) & Director</p>
                 <div className="h-px w-16 bg-slate-200 mb-6" />
                 <p className="text-slate-600 leading-relaxed">
-                  Elvis is responsible for the overall vision, business strategy, operations, and growth of the platform. His role focuses on building partnerships, guiding company direction, and ensuring IllDoIt develops into a trusted and scalable service marketplace. As CEO, he leads the business side and oversees long-term development and market expansion.
+                  Elvis is responsible for the overall vision, business strategy, operations, and growth of the platform. His role focuses on building partnerships, guiding company direction, and ensuring IllDOIT develops into a trusted and scalable service marketplace. As CEO, he leads the business side and oversees long-term development and market expansion.
                 </p>
               </div>
             </div>
@@ -101,7 +101,7 @@ const FounderPage = () => {
                 <p className="text-emerald-600 font-semibold mb-4">Chief Technology Officer (CTO) & Lead Engineer</p>
                 <div className="h-px w-16 bg-slate-200 mb-6" />
                 <p className="text-slate-600 leading-relaxed">
-                  Bresley is responsible for the full technical development of the platform, including system architecture, software engineering, app development, and infrastructure design. His work ensures that IllDoIt is stable, secure, scalable, and built to support real-world usage across South Africa. As CTO, he leads all engineering efforts and transforms the product vision into a functional digital platform.
+                  Bresley is responsible for the full technical development of the platform, including system architecture, software engineering, app development, and infrastructure design. His work ensures that IllDOIT is stable, secure, scalable, and built to support real-world usage across South Africa. As CTO, he leads all engineering efforts and transforms the product vision into a functional digital platform.
                 </p>
               </div>
             </div>
@@ -113,7 +113,7 @@ const FounderPage = () => {
           <div className="bg-slate-900 rounded-3xl p-8 sm:p-12 text-white">
             <h2 className="text-3xl font-bold mb-8 text-center">Our Leadership Structure</h2>
             <p className="text-slate-300 text-center mb-10 max-w-2xl mx-auto">
-              IllDoIt operates with a clear and balanced leadership model that ensures both business execution and technical excellence are equally prioritized.
+              IllDOIT operates with a clear and balanced leadership model that ensures both business execution and technical excellence are equally prioritized.
             </p>
             <div className="grid sm:grid-cols-2 gap-8">
               <div className="bg-white/10 rounded-2xl p-6 border border-white/10">
@@ -177,7 +177,7 @@ const FounderPage = () => {
           <div className="bg-gradient-to-br from-blue-50 to-emerald-50 rounded-3xl p-8 sm:p-12 border border-blue-100">
             <h2 className="text-3xl font-bold text-slate-900 mb-8 text-center">Our Commitment</h2>
             <p className="text-slate-600 text-center mb-10">
-              IllDoIt is committed to building a platform that is:
+              IllDOIT is committed to building a platform that is:
             </p>
             <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
               {[
@@ -233,7 +233,7 @@ const FounderPage = () => {
       <footer className="bg-slate-50 border-t border-slate-200 mt-16">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8">
           <div className="flex flex-col sm:flex-row justify-between items-center gap-4 text-sm text-slate-500">
-            <p>&copy; 2026 IllDoIt. All rights reserved.</p>
+            <p>&copy; 2026 IllDOIT. All rights reserved.</p>
             <div className="flex gap-6">
               <Link to="/privacy" className="hover:text-blue-600 transition-colors">Privacy</Link>
               <Link to="/tncs" className="hover:text-blue-600 transition-colors">Terms</Link>
