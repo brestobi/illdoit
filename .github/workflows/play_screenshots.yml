@@ -29,18 +29,33 @@ jobs:
         run: |
           sudo chmod 666 /dev/kvm
           image="system-images;android-35;google_apis;x86_64"
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "emulator" "$image" >/dev/null
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install platform-tools emulator "$image" >/dev/null
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          export ANDROID_AVD_HOME="$RUNNER_TEMP/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
           echo no | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd -n store -k "$image" -d pixel_5
+          avd_file=$(find "$ANDROID_AVD_HOME" "$HOME/.android" "$HOME/.config" -name store.ini -print -quit 2>/dev/null || true)
+          if [[ -z "$avd_file" ]]; then
+            "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" list avd
+            exit 1
+          fi
+          echo "ANDROID_AVD_HOME=$(dirname "$avd_file")" >> "$GITHUB_ENV"
 
       - name: Capture guest and sample screens
         run: |
           mkdir -p shots
+          adb start-server
+          "$ANDROID_HOME/emulator/emulator" -list-avds
           "$ANDROID_HOME/emulator/emulator" -avd store -no-snapshot -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -camera-back none -camera-front none > "$RUNNER_TEMP/emulator.log" 2>&1 &
+          emulator_pid=$!
           trap 'adb emu kill || true' EXIT
-          if ! timeout 300 bash -c 'until adb shell getprop sys.boot_completed 2>/dev/null | grep -q 1; do sleep 3; done'; then
-            tail -40 "$RUNNER_TEMP/emulator.log"
-            exit 1
-          fi
+          until adb shell getprop sys.boot_completed 2>/dev/null | grep -q 1; do
+            if ! kill -0 "$emulator_pid" || (( SECONDS > 240 )); then
+              tail -40 "$RUNNER_TEMP/emulator.log"
+              exit 1
+            fi
+            sleep 3
+          done
           adb shell input keyevent 82
           adb shell wm size 1080x1920
           adb shell wm density 400
