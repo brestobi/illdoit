@@ -9,6 +9,7 @@ import { ActivityIndicator, Image, Linking, View } from 'react-native';
 import { AccountGate } from '@/auth/AccountGate';
 import { useAccount, type Profile } from '@/auth/account';
 import { Field, Form, Submit, useAction } from '@/auth/forms';
+import { WalletGate } from '@/wallet/access';
 import { Choices } from '@/components/Choices';
 import { Button, Copy, Empty, Page, shared, Tap } from '@/components/ui';
 import { money, useCategories, useCities } from '@/marketplace/catalog';
@@ -26,8 +27,11 @@ export default function PostJob() {
   );
   return (
     <AccountGate>
-      {profile?.verification_status === 'verified'
-        ? <Editor key={profile.id} profile={profile} />
+      {profile?.user_type !== 'employer' && profile?.user_type !== 'organisation'
+        ? <Page detail><Empty title="Employer profile required" icon={ShieldCheck}
+            body="Job seeker profiles can apply for work. Use an employer or organisation account to post and fund a job." /></Page>
+        : profile.verification_status === 'verified'
+        ? <Editor key={profile.id} profile={profile} email={session.user.email} />
         : <Page detail><Empty title="Verification required" icon={ShieldCheck}
             body="Verify your identity before posting a job.">
             <Button label="Verify identity" onPress={() => router.push('/verify')} /></Empty></Page>}
@@ -35,7 +39,7 @@ export default function PostJob() {
   );
 }
 
-function Editor({ profile }: { profile: Profile }) {
+function Editor({ profile, email }: { profile: Profile; email?: string }) {
   const userId=profile.id;
   const organisation = profile.user_type==='organisation';
   const key = 'job-draft.v1.' + userId;
@@ -80,7 +84,7 @@ function Editor({ profile }: { profile: Profile }) {
     }
   }
 
-  async function submit() {
+  async function submit(ticket?: string) {
     if (!draft) return;
     if (!review) {
       const job = prepare(draft);
@@ -93,7 +97,8 @@ function Editor({ profile }: { profile: Profile }) {
       url = await uploadPhoto(photo, userId);
       setUploaded(url);
     }
-    await publish(userId, review, url ? [url] : []);
+    if (!ticket) throw new Error('Unlock your wallet to reserve the job budget.');
+    await publish(ticket, review, url ? [url] : []);
     await AsyncStorage.removeItem(key).catch(() => setStorageError(true));
     void cache.invalidateQueries({ queryKey: ['jobs'] });
     router.replace({ pathname: '/job/[id]', params: { id: review.id } });
@@ -155,7 +160,19 @@ function Editor({ profile }: { profile: Profile }) {
             {!review && <Tap onPress={() => { setPhoto(undefined); setUploaded(''); }}><Copy>Remove photo</Copy></Tap>}
           </View>
         )}
-        <Submit label={review ? 'Publish job' : 'Review job'} onPress={() => action.run(submit)} busy={action.busy} error={action.error} />
+        {review ? (
+          <WalletGate user={userId} email={email}>
+            {({ ticket }) => (
+              <View style={shared.group}>
+                <Copy muted>The full budget is reserved from your wallet before this job appears. If no one is hired, cancelling or expiry returns it.</Copy>
+                <Submit label={'Reserve ' + money(review.budget) + ' and publish'} onPress={() => action.run(() => submit(ticket))} busy={action.busy} error={action.error} />
+                {action.error?.includes('Add funds') && <Button label="Add funds to wallet" onPress={() => router.push('/wallet?section=Deposits')} />}
+              </View>
+            )}
+          </WalletGate>
+        ) : (
+          <Submit label="Review job" onPress={() => action.run(() => submit())} busy={action.busy} error={action.error} />
+        )}
         {review && <Tap disabled={action.busy} onPress={() => { action.clear(); setReview(undefined); }}><Copy variant="label">Keep editing</Copy></Tap>}
       </Form>
     </Page>

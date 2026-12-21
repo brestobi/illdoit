@@ -1,4 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
+import { randomUUID } from 'expo-crypto';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { View } from 'react-native';
@@ -32,6 +33,7 @@ function Booking({ id }: { id: string }) {
   const action = useAction();
   const [details, setDetails] = useState('');
   const [step, setStep] = useState(0);
+  const [requestId, setRequestId] = useState(() => randomUUID());
   const service = useQuery({
     queryKey: ['service', id],
     queryFn: async () => {
@@ -56,6 +58,7 @@ function Booking({ id }: { id: string }) {
       p_ticket: ticket,
       p_service: id,
       p_details: details.trim(),
+      p_request: requestId,
     });
     if (error)
       throw new Error(
@@ -155,19 +158,21 @@ function Booking({ id }: { id: string }) {
             <Copy style={{ flex: 1 }}>{rand(item.price)} will be reserved in escrow.</Copy>
           </View>
           <WalletGate user={profile.id} email={session.user.email}>
-            {({ ticket }) => (
+            {({ ticket }) => <View style={shared.group}>
               <Submit
                 label={'Confirm and reserve ' + rand(item.price)}
                 busy={action.busy}
                 error={action.error}
                 onPress={() => action.run(() => book(ticket))}
               />
-            )}
+              {action.error?.includes('available balance') && <Button label="Add funds to wallet" onPress={() => router.push('/wallet?section=Deposits')} />}
+            </View>}
           </WalletGate>
           <Tap
             disabled={action.busy}
             onPress={() => {
               action.clear();
+              setRequestId(randomUUID());
               setStep(0);
             }}
           >

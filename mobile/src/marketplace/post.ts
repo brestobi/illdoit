@@ -44,15 +44,16 @@ export async function uploadPhoto(photo: ImagePickerAsset, userId: string) {
   return bucket.getPublicUrl(path).data.publicUrl;
 }
 
-export async function publish(userId: string, job: ReturnType<typeof prepare>, images: string[]) {
+export async function publish(ticket: string, job: ReturnType<typeof prepare>, images: string[]) {
   if (Date.parse(job.deadline) <= Date.now()) throw new Error('Review your deadline before publishing.');
-  const { error } = await supabase.from('jobs').insert({ ...job, client_id: userId, status: 'open', images });
+  const { error } = await supabase.rpc('wallet_publish_job', {
+    p_ticket: ticket,
+    p_job: { ...job, images },
+  });
   if (!error) return;
-  // A retry after a lost response must not publish a duplicate listing.
-  if (error.code === '23505') {
-    const { data } = await supabase.from('jobs').select('id').eq('id', job.id).eq('client_id', userId).maybeSingle();
-    if (data) return;
-  }
-  if (error.message.includes('Verification required')) throw new Error('Complete identity verification before posting.');
-  throw new Error('Couldn’t publish your job. Your draft is still here.');
+  if (error.message.includes('Insufficient funds'))
+    throw new Error('Add funds to your wallet first. Your full job budget is reserved when you publish.');
+  if (error.message.includes('employer or organisation'))
+    throw new Error('Only active verified employer and organisation accounts can post jobs.');
+  throw new Error('Couldn’t reserve the budget and publish your job. Your draft is still here.');
 }

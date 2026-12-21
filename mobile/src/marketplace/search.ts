@@ -4,7 +4,7 @@ import { supabase } from '@/lib/supabase';
 import { nationwide, type Job, type WorkType } from './catalog';
 
 const columns =
-  'id,client_id,worker_id,title,description,category,job_type,location,budget,created_at,deadline,status,images';
+  'id,client_id,worker_id,title,description,category,job_type,location,budget,created_at,deadline,status,funding_status,images';
 export type Feed = {
   city?: string;
   search?: string;

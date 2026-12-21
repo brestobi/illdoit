@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { View } from 'react-native';
 import { useAccount } from '@/auth/account';
 import { Submit, useAction } from '@/auth/forms';
+import { WalletGate } from '@/wallet/access';
 import { Choices } from '@/components/Choices';
 import { CategoryIcon } from '@/components/Jobs';
 import { LoadingCards, Progress, Reveal } from '@/components/Visuals';
@@ -17,6 +18,7 @@ type Order = {
   id: string;
   buyer_id: string;
   seller_id: string;
+  service_id: string;
   amount: number;
   status: string;
   created_at: string;
@@ -28,7 +30,7 @@ async function readOrders(user: string) {
   const { data, error } = await supabase
     .from('orders')
     .select(
-      'id,buyer_id,seller_id,amount,status,buyer_requirements,created_at,service:services(title,category,delivery_time)',
+      'id,buyer_id,seller_id,service_id,amount,status,buyer_requirements,created_at,service:services(title,category,delivery_time)',
     )
     .not('service_id', 'is', null)
     .or('buyer_id.eq.' + user + ',seller_id.eq.' + user)
@@ -117,21 +119,41 @@ export default function Orders() {
 function OrderCard({ order, buying }: { order: Order & { name?: string }; buying: boolean }) {
   const cache = useQueryClient();
   const [confirm, setConfirm] = useState(false);
+  const [cancelConfirm, setCancelConfirm] = useState(false);
+  const { session, profile } = useAccount();
   const action = useAction();
   async function deliver() {
-    const { error } = await supabase
-      .from('orders')
-      .update({ status: 'awaiting_approval', updated_at: new Date().toISOString() })
-      .eq('id', order.id)
-      .eq('seller_id', order.seller_id)
-      .eq('status', 'in_progress')
-      .select('id')
-      .single();
+    const { error } = await supabase.rpc('wallet_submit_work', { p_order: order.id });
     await cache.invalidateQueries({ queryKey: ['orders'] });
     if (error) throw new Error('Couldn’t confirm delivery. Refresh your orders and try again.');
     setConfirm(false);
   }
-  const progress = ({ in_progress: 1 / 3, awaiting_approval: 2 / 3, completed: 1 } as Record<string, number>)[
+  async function accept() {
+    const { error } = await supabase.rpc('wallet_accept_service', { p_order: order.id });
+    if (error) throw new Error('Could not accept this booking. Refresh your orders and try again.');
+    await cache.invalidateQueries({ queryKey: ['orders'] });
+  }
+  async function cancel() {
+    const { error } = await supabase.rpc('wallet_cancel_service', { p_order: order.id });
+    if (error) throw new Error('Could not cancel this order. Open escrow and raise a dispute if work has started.');
+    await Promise.all([
+      cache.invalidateQueries({ queryKey: ['orders'] }),
+      cache.invalidateQueries({ queryKey: ['wallet'] }),
+      cache.invalidateQueries({ queryKey: ['services'] }),
+    ]);
+    setCancelConfirm(false);
+  }
+  async function release(ticket: string) {
+    const { error } = await supabase.rpc('wallet_release', {
+      p_ticket: ticket, p_order: order.id, p_expected: order.amount,
+    });
+    if (error) throw new Error('Could not release this payment. Refresh escrow or raise a dispute.');
+    await Promise.all([
+      cache.invalidateQueries({ queryKey: ['orders'] }),
+      cache.invalidateQueries({ queryKey: ['wallet'] }),
+    ]);
+  }
+  const progress = ({ pending: 1 / 4, in_progress: 2 / 4, awaiting_approval: 3 / 4, completed: 1 } as Record<string, number>)[
     order.status
   ];
   return (
@@ -166,6 +188,15 @@ function OrderCard({ order, buying }: { order: Order & { name?: string }; buying
         turnaround
       </Copy>
       {!!order.buyer_requirements && <Copy>{order.buyer_requirements}</Copy>}
+      {order.status === 'pending' && (buying ? (
+        <Copy muted>Your payment is held while the provider reviews this request.</Copy>
+      ) : (
+        <View style={shared.group}>
+          <Copy muted>Accept to begin the work. The buyer’s payment is already reserved in escrow.</Copy>
+          <Submit label="Accept booking" busy={action.busy} error={action.error}
+            onPress={() => action.run(accept)} />
+        </View>
+      ))}
       {order.status === 'in_progress' &&
         !buying &&
         (confirm ? (
@@ -185,8 +216,26 @@ function OrderCard({ order, buying }: { order: Order & { name?: string }; buying
           <Button label="Mark work complete" onPress={() => setConfirm(true)} />
         ))}
       {order.status === 'awaiting_approval' && (
-        <Copy muted>Work submitted for review. Funds are still held in escrow.</Copy>
+        buying ? (
+          <View style={shared.group}>
+            <Copy muted>Work submitted. Approve to release payment, or raise a dispute from escrow.</Copy>
+            {profile && session && <WalletGate user={profile.id} email={session.user.email}>
+              {({ ticket }) => <Submit label={'Approve and release ' + rand(order.amount)} busy={action.busy}
+                error={action.error} onPress={() => action.run(() => release(ticket))} />}
+            </WalletGate>}
+          </View>
+        ) : <Copy muted>Work submitted for buyer review. Funds are still held in escrow.</Copy>
       )}
+      {order.status === 'pending' && (cancelConfirm ? (
+        <View style={shared.group}>
+          <Copy>Cancel or decline this booking? The full held amount returns to the buyer’s wallet.</Copy>
+          <Submit label="Confirm cancellation and refund" busy={action.busy} error={action.error}
+            onPress={() => action.run(cancel)} />
+          <Tap disabled={action.busy} onPress={() => setCancelConfirm(false)}><Copy>Keep booking</Copy></Tap>
+        </View>
+      ) : <Tap disabled={action.busy} onPress={() => setCancelConfirm(true)}>
+        <Copy variant="label">{buying ? 'Cancel booking and refund' : 'Decline booking and refund'}</Copy>
+      </Tap>)}
       <Tap
         style={{ minHeight: 44, justifyContent: 'center' }}
         onPress={() => router.push('/wallet?section=Escrow')}

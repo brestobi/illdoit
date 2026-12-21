@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "I'll Do It (Dev)",
+    "name": "IllDOIT",
     "slug": "illdoit-mobile",
     "version": "0.1.0",
     "scheme": "illdoit-dev",
@@ -12,7 +12,8 @@
       "bundleIdentifier": "com.hungryapps.illdoit.dev"
     },
     "android": {
-      "package": "com.hungryapps.illdoit.dev",
+      "package": "com.hungryapps.illdoit",
+      "googleServicesFile": "./android/app/google-services.json",
       "adaptiveIcon": {
         "foregroundImage": "./assets/market-foreground.png",
         "backgroundColor": "#FFCE39"
@@ -22,10 +23,10 @@
       "expo-router",
       "expo-notifications",
       ["expo-secure-store", {
-        "faceIDPermission": "Use Face ID to unlock your I’ll Do It wallet."
+        "faceIDPermission": "Use Face ID to unlock your IllDOIT wallet."
       }],
       ["expo-local-authentication", {
-        "faceIDPermission": "Use Face ID to unlock your I’ll Do It wallet."
+        "faceIDPermission": "Use Face ID to unlock your IllDOIT wallet."
       }],
       ["expo-location", {
         "locationWhenInUsePermission": "Use your location to set a job map point or share your position in a job chat.",

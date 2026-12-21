@@ -66,6 +66,9 @@ export function useApplications(job: Job, userId: string) {
 
 export async function apply(job: Job, applicant: string, bid: number, letter: string, cvId?: string) {
   if (!isOpen(job) || job.client_id === applicant) throw new Error('This job is not accepting applications.');
+  if (job.funding_status !== 'reserved') throw new Error('The employer must reserve the job budget first.');
+  if (!Number.isFinite(bid) || bid <= 0 || bid > job.budget)
+    throw new Error('Your bid must be positive and no higher than the reserved job budget.');
   const { error } = await supabase.from('job_applications').insert({
     job_id: job.id,
     applicant_id: applicant,
@@ -76,6 +79,11 @@ export async function apply(job: Job, applicant: string, bid: number, letter: st
   });
   if (error?.code === '23505') throw new Error('You already applied for this job.');
   if (error) throw new Error('Could not send your application. Check the deadline and your account status.');
+}
+
+export async function submitWork(orderId: string) {
+  const { error } = await supabase.rpc('wallet_submit_work', { p_order: orderId });
+  if (error) throw new Error('Could not submit this work for review. Refresh the job and try again.');
 }
 
 export type Decision = 'withdrawn' | 'rejected' | 'accepted';

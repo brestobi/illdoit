@@ -33,7 +33,7 @@ export default function Home() {
               <SvgXml xml={mark} width={34} height={34} />
             </View>
             <Copy variant="heading" style={styles.name}>
-              I’ll Do It
+              IllDOIT
             </Copy>
           </View>
           <View style={shared.row}>

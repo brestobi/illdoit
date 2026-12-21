@@ -6,8 +6,8 @@ export type Activity = Row & {
   type: string; reference?: string; fee: number; outgoing: boolean; updated_at: string;
 };
 export type Escrow = {
-  id: string; order_id: string; job_id: string | null; title: string; fee: number;
-  amount: number; outgoing: boolean; releasable: boolean; disputed: boolean;
+  id: string; order_id: string | null; job_id: string | null; title: string; fee: number;
+  amount: number; outgoing: boolean; releasable: boolean; disputed: boolean; reservation?: boolean;
 };
 export type Summary = {
   available: number; held: number; minDeposit: number; minWithdrawal: number;

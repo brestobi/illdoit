@@ -1,8 +1,7 @@
 import { ShieldAlert } from 'lucide-react-native';
 import type { ReactNode } from 'react';
-import { ActivityIndicator } from 'react-native';
 import { Button, Empty, Page } from '@/components/ui';
-import { color } from '@/theme';
+import { LoadingSkeleton } from '@/components/LoadingSkeleton';
 import { useAccount } from './account';
 import { SignOut } from './forms';
 import { Onboarding } from './Onboarding';
@@ -10,7 +9,7 @@ import { Onboarding } from './Onboarding';
 export function AccountGate({ children }: { children: ReactNode }) {
   const { session, profile, failed, reload } = useAccount();
   if (!session) return children;
-  if (!profile && !failed) return <ActivityIndicator style={{ flex: 1 }} color={color.ink} />;
+  if (!profile && !failed) return <LoadingSkeleton />;
   if (!profile || profile.account_status !== 'active') {
     return (
       <Page>

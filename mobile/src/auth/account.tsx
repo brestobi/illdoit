@@ -3,9 +3,8 @@ import { clearGoogleSession } from './google';
 import type { Session } from '@supabase/supabase-js';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
-import { ActivityIndicator } from 'react-native';
 import { supabase } from '@/lib/supabase';
-import { color } from '@/theme';
+import { LoadingSkeleton } from '@/components/LoadingSkeleton';
 
 export type Profile = {
   id: string;
@@ -50,7 +49,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     return () => data.subscription.unsubscribe();
   }, [cache]);
 
-  if (session === undefined) return <ActivityIndicator style={{ flex: 1 }} color={color.ink} />;
+  if (session === undefined) return <LoadingSkeleton />;
   return <SessionContext.Provider value={session}>{children}</SessionContext.Provider>;
 }
 

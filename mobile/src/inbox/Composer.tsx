@@ -97,7 +97,7 @@ export function Composer({ thread, user, onSent }: { thread: Thread; user: strin
         <Copy variant="small">{update.label}  ×</Copy>
       </Tap>}
       {/(\d[\s()-]*){9}|\S+@\S+\.\S+|\b(whatsapp|eft|cash|bank|transfer)\b/i.test(text) &&
-        <Copy variant="small">Keep messages and payments inside I’ll Do It.</Copy>}
+        <Copy variant="small">Keep messages and payments inside IllDOIT.</Copy>}
       {!!action.error && <Copy accessibilityRole="alert" variant="small">{action.error}</Copy>}
       <View style={styles.row}>
         <Tap disabled={action.busy} accessibilityLabel="Job updates and quick replies" style={styles.round} onPress={() => setExpanded(!expanded)}>

@@ -90,6 +90,7 @@ export default function Preview() {
     client_id: 'sample',
     worker_id: null,
     status: 'open',
+    funding_status: 'reserved',
     images: [],
   }));
   const [chosen, choose] = useState<Job | Listing | undefined>(() => jobs.find((j) => j.id === params.job));

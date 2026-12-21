@@ -128,7 +128,7 @@ function ShareSheet({ job, sample, close }: { job: Job; sample: boolean; close: 
       money(job.budget) +
       ' · ' +
       location +
-      ' on I’ll Do It';
+      ' on IllDOIT';
     if (Platform.OS === 'web') return navigator.share({ title: job.title, text, url });
     return Share.share({ title: job.title, message: text + '\n' + url });
   }
@@ -156,7 +156,7 @@ function ShareSheet({ job, sample, close }: { job: Job; sample: boolean; close: 
                   <View style={styles.brand}>
                     <SvgXml xml={mark} width={30} height={30} />
                     <Copy variant="heading" style={{ color: color.white }}>
-                      I’ll Do It
+                      IllDOIT
                     </Copy>
                   </View>
                   <Copy variant="caption" style={{ color: color.gold }}>
@@ -283,7 +283,7 @@ const styles = StyleSheet.create({
     backgroundColor: color.paper,
   },
   preview: { borderRadius: 18, overflow: 'hidden', borderWidth: 1, borderColor: color.line },
-  poster: { backgroundColor: color.white },
+  poster: { backgroundColor: color.white, borderRadius: 24, overflow: 'hidden' },
   header: {
     ...horizontal,
     justifyContent: 'space-between',

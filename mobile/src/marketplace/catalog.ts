@@ -51,6 +51,7 @@ export type Job = {
   created_at: string;
   deadline: string;
   status: string;
+  funding_status: string;
   images: string[] | null;
 };
 

@@ -25,7 +25,7 @@ async function access(action: string, secret?: string, enroll?: string) {
 
 const native = Platform.OS !== 'web' && Constants.executionEnvironment !== 'storeClient';
 const options = {
-  requireAuthentication: true, authenticationPrompt: 'Unlock your I’ll Do It wallet',
+  requireAuthentication: true, authenticationPrompt: 'Unlock your IllDOIT wallet',
   keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY,
 };
 

@@ -28,6 +28,10 @@ export function Applications({ job, selectedId }: { job: Job; selectedId?: strin
   if (profile.account_status !== 'active') return <Copy>Your account is currently restricted.</Copy>;
   if (!profile.is_onboarding_completed)
     return <Button label="Complete profile" onPress={() => router.navigate('/profile')} />;
+  if (job.client_id !== profile.id && profile.user_type !== 'job_seeker')
+    return <Copy>Only job seeker accounts can apply for work.</Copy>;
+  if (job.client_id !== profile.id && job.funding_status !== 'reserved')
+    return <Copy>The employer must reserve this job’s budget before applications can be accepted.</Copy>;
   return <ApplicationPanel key={profile.id + job.id} job={job} profile={profile} selectedId={selectedId} />;
 }
 
@@ -224,10 +228,12 @@ function ApplicationPanel({ job, profile, selectedId }: { job: Job; profile: Pro
                   job.worker_id === item.applicant_id)) && (
                 <CVButton user={item.applicant_id} id={item.cv_id} />
               )}
-            {owner && item.status === 'pending' && isOpen(job) && (
+            {owner && item.status === 'pending' && isOpen(job) && job.funding_status === 'reserved' && (
               <ShortlistButton application={item.id} saved={item.shortlisted} />
             )}
-            {item.status === 'pending' &&
+            {owner && item.status === 'pending' && isOpen(job) && job.funding_status !== 'reserved' ? (
+              <Copy muted>Reserve the job budget before hiring from this application.</Copy>
+            ) : item.status === 'pending' &&
               (isOpen(job) || !owner) &&
               (current ? (
                 <>

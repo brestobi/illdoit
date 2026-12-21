@@ -19,7 +19,11 @@ export default function NewService() {
     <AccountGate>
       <Page detail>
         {session && profile ? (
-          <Editor user={profile.id} verified={profile.verification_status === 'verified'} />
+          profile.user_type === 'job_seeker' ? (
+            <Editor user={profile.id} verified={profile.verification_status === 'verified'} />
+          ) : (
+            <Copy>Only job seeker profiles can offer services. Employers and organisations can book services.</Copy>
+          )
         ) : (
           <Button label="Sign in" onPress={() => router.push('/sign-in')} />
         )}

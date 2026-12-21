@@ -155,7 +155,7 @@ export default function SignIn() {
     return (
       <Page key="roles" detail>
         <Form
-          title="How will you use I’ll Do It?"
+          title="How will you use IllDOIT?"
           subtitle="Choose your starting profile. You can change it later."
         >
           <RoleOptions value={role} select={setRole} />

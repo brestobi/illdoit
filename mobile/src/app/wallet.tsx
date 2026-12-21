@@ -134,7 +134,7 @@ function Dashboard({ user, ticket, lock, verified }: {
               </Line>))}
             {section === 'Escrow' && (!data.escrows.length ? <Copy muted>No active escrow holds.</Copy> :
               data.escrows.map(row => <Hold key={row.id} row={row} ticket={ticket}
-                done={() => finish('Activity', 'Job completed and payment released.')} />))}
+                done={() => finish('Activity', 'Payment released to the provider.')} />))}
           </View>
         </>
       )}
@@ -160,6 +160,7 @@ function Hold({ row, ticket, done }: { row: Escrow; ticket: string; done: () => 
   const action = useAction();
   const cache = useQueryClient();
   async function release() {
+    if (!row.order_id) throw new Error('This job budget is waiting for an accepted application.');
     const { error } = await supabase.rpc('wallet_release', { p_ticket: ticket, p_order: row.order_id, p_expected: row.amount });
     if (error) throw new Error('Couldn’t confirm release. Refresh the wallet and check the job status.');
     void cache.invalidateQueries({ queryKey: ['jobs'] });
@@ -167,15 +168,15 @@ function Hold({ row, ticket, done }: { row: Escrow; ticket: string; done: () => 
     done();
   }
   return (
-    <Line title={row.title} value={rand(row.amount)} detail={row.outgoing ? 'Reserved for the worker' : 'Awaiting release'}>
-      <Copy variant="small">Fee {rand(row.fee ?? 0)} · Worker receives {rand(row.amount - (row.fee ?? 0))}</Copy>
+    <Line title={row.title} value={rand(row.amount)} detail={row.reservation ? 'Reserved job budget' : row.outgoing ? 'Reserved for the worker' : 'Awaiting release'}>
+      {!row.reservation && <Copy variant="small">Fee {rand(row.fee ?? 0)} · Provider receives {rand(row.amount - (row.fee ?? 0))}</Copy>}
       {!row.job_id && <Tap onPress={()=>router.push('/orders')}><Copy variant="label">View service orders ↗</Copy></Tap>}
       {row.job_id && <Tap onPress={() => router.push({ pathname: '/job/[id]', params: { id: row.job_id! } })}>
         <Copy variant="label">View job ↗</Copy>
       </Tap>}
-      {row.disputed ? <Copy>Payment paused · See Disputes for updates.</Copy>
-        : !confirm && <RaiseDispute order={row.order_id} />}
-      {row.releasable && (confirm ? (
+      {row.order_id && (row.disputed ? <Copy>Payment paused · See Disputes for updates.</Copy>
+        : !confirm && <RaiseDispute order={row.order_id} />)}
+      {row.releasable && row.order_id && (confirm ? (
         <>
           <Copy>Confirm the work is complete. This closes the job and releases the held payment to the worker.</Copy>
           <Submit label={'Release ' + rand(row.amount)} busy={action.busy} error={action.error} onPress={() => action.run(release)} />
