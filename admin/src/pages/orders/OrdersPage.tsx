@@ -69,7 +69,8 @@ export function OrdersPage() {
             options={[
               { label: 'All', value: 'all' },
               { label: 'Pending', value: 'pending' },
-              { label: 'Active', value: 'active' },
+              { label: 'Awaiting Review', value: 'awaiting_approval' },
+              { label: 'In Progress', value: 'in_progress' },
               { label: 'Completed', value: 'completed' },
               { label: 'Disputed', value: 'disputed' },
               { label: 'Cancelled', value: 'cancelled' },

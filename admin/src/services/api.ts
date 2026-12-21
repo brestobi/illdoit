@@ -238,11 +238,11 @@ export const jobSvc = {
   },
 
   async hide(id: string) {
-    return supabase.from('jobs').update({ status: 'cancelled' }).eq('id', id)
+    return supabase.rpc('wallet_admin_job_action', { p_job: id, p_action: 'hide' })
   },
 
   async delete(id: string) {
-    return supabase.from('jobs').delete().eq('id', id)
+    return supabase.rpc('wallet_admin_job_action', { p_job: id, p_action: 'delete' })
   },
 }
 

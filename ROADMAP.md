@@ -1,5 +1,7 @@
 # Project Roadmap - I'll Do It
 
+See the [MyTryp physical-hire discount plan](design/MYTRYP_HIRE_DISCOUNT.md) for personal promo codes, verified contact matching and MyTryp-controlled rates.
+
 ## Current Status: MVP Phase 1
 
 ### Completed ✅

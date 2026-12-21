@@ -30,7 +30,8 @@ export function JobsPage() {
 
   const hide = async (id: string, title: string) => {
     if (!confirm(`Hide job "${title}"?`)) return
-    await jobSvc.hide(id)
+    const { error } = await jobSvc.hide(id)
+    if (error) { toast.error(error.message); return }
     await auditSvc.log('job.hidden', id, { title })
     toast.success('Job hidden')
     load()
@@ -38,7 +39,8 @@ export function JobsPage() {
 
   const del = async (id: string, title: string) => {
     if (!confirm(`Permanently delete job "${title}"? This cannot be undone.`)) return
-    await jobSvc.delete(id)
+    const { error } = await jobSvc.delete(id)
+    if (error) { toast.error(error.message); return }
     await auditSvc.log('job.deleted', id, { title })
     toast.success('Job deleted')
     load()

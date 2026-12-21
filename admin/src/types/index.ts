@@ -3,9 +3,9 @@ export type VerificationStatus = 'unverified' | 'pending' | 'verified' | 'reject
 export type UserType = 'job_seeker' | 'employer' | 'organisation' | 'admin' | 'viewer' | 'both'
 export type WithdrawalStatus = 'pending' | 'processed' | 'rejected'
 export type DisputeStatus = 'open' | 'under_review' | 'resolved' | 'cancelled'
-export type OrderStatus = 'pending' | 'active' | 'completed' | 'cancelled' | 'disputed'
+export type OrderStatus = 'pending' | 'in_progress' | 'awaiting_approval' | 'active' | 'completed' | 'cancelled' | 'disputed'
 export type JobStatus = 'open' | 'in_progress' | 'completed' | 'cancelled'
-export type TransactionType = 'deposit' | 'withdrawal' | 'escrow' | 'escrow_release' | 'payment'
+export type TransactionType = 'deposit' | 'withdrawal' | 'escrow' | 'escrow_release' | 'payment' | 'job_reservation_refund'
 export type TransactionStatus = 'pending' | 'completed' | 'cancelled' | 'failed'
 
 // ─── Core models matching real DB columns ─────────────────────────────────────
