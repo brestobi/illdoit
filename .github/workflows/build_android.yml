@@ -19,7 +19,6 @@ jobs:
       ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
       ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
       GOOGLE_SERVICES_JSON_BASE64: ${{ secrets.GOOGLE_SERVICES_JSON_BASE64 }}
-      ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/illdoit-release-upload.jks
       GOOGLE_SERVICES_JSON: ${{ github.workspace }}/mobile/google-services.json
 
     steps:
@@ -67,9 +66,12 @@ jobs:
 
       - name: Configure production signing
         shell: bash
+        env:
+          ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/illdoit-release-upload.jks
         run: |
           printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$ANDROID_KEYSTORE_PATH"
           chmod 600 "$ANDROID_KEYSTORE_PATH"
+          echo "ANDROID_KEYSTORE_PATH=$ANDROID_KEYSTORE_PATH" >> "$GITHUB_ENV"
           python3 - <<'PY'
           from pathlib import Path
           import os
