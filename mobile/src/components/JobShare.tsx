@@ -3,7 +3,7 @@ import * as Linking from 'expo-linking';
 import { Copy as CopyIcon, Download, Image as ImageIcon, Link2, Share2, X } from 'lucide-react-native';
 import qrcode from 'qrcode-generator';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Modal, Platform, ScrollView, Share, StyleSheet, View, type ViewInstance } from 'react-native';
+import { Image, Modal, Platform, ScrollView, Share, StyleSheet, View, type ViewInstance } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Path, SvgXml } from 'react-native-svg';
 import { isOpen, money, type Job } from '@/marketplace/catalog';
@@ -105,7 +105,7 @@ function ShareSheet({ job, sample, close }: { job: Job; sample: boolean; close: 
       cancelAnimationFrame(frame);
       result?.release();
     };
-  }, [layout, url, job.title, job.budget, job.category, location, deadline]);
+  }, [layout, url, job.title, job.budget, job.category, job.job_type, location, deadline]);
 
   async function act(action: () => Promise<unknown> | void) {
     setNotice('');
@@ -190,6 +190,20 @@ function ShareSheet({ job, sample, close }: { job: Job; sample: boolean; close: 
                       <Copy variant="label">{deadline}</Copy>
                     </View>
                   </View>
+                  {job.job_type === 'physical' && (
+                    <View style={styles.reward}>
+                      <Image
+                        source={require('../../assets/brand/mytryp-logo-red.png')}
+                        style={styles.rewardLogo}
+                        resizeMode="contain"
+                        accessibilityLabel="MyTryp"
+                      />
+                      <View style={{ flex: 1 }}>
+                        <Copy variant="label">MyTryp discount after hire</Copy>
+                        <Copy variant="caption" muted>Offer may change. Terms apply in MyTryp.</Copy>
+                      </View>
+                    </View>
+                  )}
                 </View>
                 <View style={styles.footer}>
                   <View style={{ flex: 1, gap: 4 }}>
@@ -294,6 +308,15 @@ const styles = StyleSheet.create({
   brand: horizontal,
   tile: { width: 50, height: 50, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
   body: { padding: 20, gap: 16 },
+  reward: {
+    ...horizontal,
+    padding: 12,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: '#F0C8C2',
+    backgroundColor: '#FFF5F3',
+  },
+  rewardLogo: { width: 36, height: 36 },
   footer: {
     ...horizontal,
     justifyContent: 'space-between',
