@@ -675,7 +675,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      admin_adjust_wallet: {
+        Args: { p_user: string; p_available: number; p_held: number; p_reason: string }
+        Returns: undefined
+      }
     }
     Enums: {
       [_ in never]: never

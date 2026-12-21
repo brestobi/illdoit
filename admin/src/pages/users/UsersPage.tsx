@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { userSvc, auditSvc, txSvc } from '@/services/api'
+import { walletSvc } from '@/services/wallet'
 import { useAuth } from '@/contexts/AuthContext'
 import type { User } from '@/types'
 import { fmt } from '@/utils'
@@ -20,6 +21,10 @@ function UserDrawer({ user, onClose, onAction }: {
   const { isAdmin: isCurrentAdmin } = useAuth()
   const [loading, setLoading] = useState(false)
   const [pdfLoading, setPdfLoading] = useState(false)
+  const [walletOpen, setWalletOpen] = useState(false)
+  const [available, setAvailable] = useState(String(user.balance ?? 0))
+  const [held, setHeld] = useState(String(user.escrow_balance ?? 0))
+  const [reason, setReason] = useState('')
 
   const act = async (updates: Partial<User> & Record<string, unknown>, label: string, auditAction: string) => {
     setLoading(true)
@@ -55,6 +60,22 @@ function UserDrawer({ user, onClose, onAction }: {
     }
   }
 
+  const saveWallet = async () => {
+    const nextAvailable = Number(available)
+    const nextHeld = Number(held)
+    if (!Number.isFinite(nextAvailable) || !Number.isFinite(nextHeld) || nextAvailable < 0 || nextHeld < 0 || !reason.trim()) {
+      toast.error('Enter valid non-negative balances and an adjustment reason.')
+      return
+    }
+    setLoading(true)
+    const { error } = await walletSvc.adjust(user.id, nextAvailable, nextHeld, reason)
+    setLoading(false)
+    if (error) { toast.error('Wallet update failed: ' + error.message); return }
+    toast.success('Wallet updated and recorded in the audit log.')
+    onAction()
+    onClose()
+  }
+
   return (
     <Drawer title="User Profile" subtitle={user.email ?? user.phone ?? user.id} onClose={onClose}>
       <div className="p-5 space-y-5">
@@ -82,6 +103,30 @@ function UserDrawer({ user, onClose, onAction }: {
         </div>
 
         {/* Stats */}
+        <div className="card-raised border border-border rounded-xl p-4 space-y-3">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-sm font-semibold text-white">Wallet</p>
+              <p className="text-xs text-white/40">Available {fmt.currency(user.balance ?? 0)} · Held {fmt.currency(user.escrow_balance ?? 0)}</p>
+            </div>
+            {isCurrentAdmin && <button className="btn-secondary text-xs" onClick={() => setWalletOpen(v => !v)}>{walletOpen ? 'Close editor' : 'Edit wallet'}</button>}
+          </div>
+          {walletOpen && isCurrentAdmin && (
+            <div className="space-y-3 border-t border-border pt-3">
+              <label className="block text-xs text-white/60">Available balance (R)
+                <input className="input mt-1" type="number" min="0" step="0.01" value={available} onChange={e => setAvailable(e.target.value)} />
+              </label>
+              <label className="block text-xs text-white/60">Held balance (R)
+                <input className="input mt-1" type="number" min="0" step="0.01" value={held} onChange={e => setHeld(e.target.value)} />
+              </label>
+              <label className="block text-xs text-white/60">Reason for adjustment
+                <textarea className="input mt-1" rows={2} maxLength={500} value={reason} onChange={e => setReason(e.target.value)} placeholder="Required for the audit record" />
+              </label>
+              <button className="btn-primary w-full" disabled={loading} onClick={saveWallet}>Save wallet balances</button>
+            </div>
+          )}
+        </div>
+
         <div className="grid grid-cols-3 gap-2">
           {[
             { icon: Star, label: 'Rating', value: user.rating?.toFixed(1) ?? '—', c: 'text-brand' },
@@ -166,13 +211,6 @@ function UserDrawer({ user, onClose, onAction }: {
             className="py-2.5 rounded-lg bg-surface-alt border border-border text-white/60 text-sm font-semibold hover:bg-surface-raised transition-colors"
           >
             Hide Profile
-          </button>
-          <button
-            onClick={() => act({ balance: 0, escrow_balance: 0 } as any, `${user.display_name} balances reset`, 'user.balance_reset')}
-            disabled={loading}
-            className="py-2.5 rounded-lg bg-surface-alt border border-border text-white/60 text-sm font-semibold hover:bg-surface-raised transition-colors"
-          >
-            Reset Balance
           </button>
           <button
             onClick={() => act({ verification_status: 'rejected', is_verified: false } as any, `${user.display_name} suspended`, 'user.suspended')}
