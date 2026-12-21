@@ -52,9 +52,15 @@ You must be 18 or older to use IllDOIT. Identity verification is required to pos
 | Website | https://illdoit.space/ |
 | Contact email | support@illdoit.space |
 | Privacy policy | https://illdoit.space/privacy |
-| Account deletion (after website deployment) | https://illdoit.space/delete-account |
+| Account deletion | https://illdoit.space/delete-account |
 
 The [plain text fields](../mobile/fastlane/metadata/android/en-GB/) use en-GB. Match the existing listing’s language and package in Play Console before applying them.
+
+## Store artwork
+
+[App icon](../mobile/fastlane/metadata/android/en-GB/images/icon.png) (512 × 512) · [Feature graphic](../mobile/fastlane/metadata/android/en-GB/images/featureGraphic.png) (1024 × 500)
+
+![IllDOIT feature graphic with the painter from the app](../mobile/fastlane/metadata/android/en-GB/images/featureGraphic.png)
 
 ## Release notes for the next build
 
@@ -66,10 +72,10 @@ Find in-person and remote jobs, bid with an optional CV and share listings. Empl
 
 ## Publishing notes
 
-- Deploy the site and confirm the privacy and deletion pages load from a signed-out browser. Confirm support@illdoit.space receives mail and the team can process deletion requests, including associated data and any applicable retention periods.
+- The privacy and deletion pages are live. Confirm support@illdoit.space receives mail and the team can process deletion requests, including associated data and any applicable retention periods.
 - Compare the Play upload certificate and highest existing version code with the new signed bundle before uploading an update.
-- For a new listing, supply the 512 × 512 app icon, 1024 × 500 feature graphic and 2–8 Android phone screenshots. Suggested sequence: job feed, listing and budget, application with bid, employer review, services and orders. Use sample data or an authorised demo account.
+- For a new listing, include 2–8 Android phone screenshots. Show the job feed, a listing with its budget, an application with a bid, employer review, services and orders. Use sample data or an authorised demo account.
 - Complete app access, data safety, content rating, ads, target audience and financial features declarations using the shipped build and actual support procedures.
-- After the listing becomes public, set `VITE_GOOGLE_PLAY_LIVE=true` for the website and rebuild to show the Play button.
+- The website source is in `website/`. The Vercel project currently deploys that directory’s contents from `brestobi/illdoit-website` on `main`. After the listing becomes public, set `VITE_GOOGLE_PLAY_LIVE=true` for the website and rebuild to show the Play button.
 
 [Listing fields](https://support.google.com/googleplay/android-developer/answer/9859152) · [Preview assets](https://support.google.com/googleplay/android-developer/answer/9866151) · [Account deletion](https://support.google.com/googleplay/android-developer/answer/10144311)
