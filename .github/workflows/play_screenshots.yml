@@ -1,0 +1,87 @@
+name: Android store screenshots
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_run:
+        description: Successful Android release run ID
+        required: true
+        type: string
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.release_run }}
+          pattern: illdoit-android-*
+          merge-multiple: true
+          path: release
+
+      - name: Prepare the Android phone
+        run: |
+          sudo chmod 666 /dev/kvm
+          image="system-images;android-35;google_apis;x86_64"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "emulator" "$image" >/dev/null
+          echo no | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd -n store -k "$image" -d pixel_5
+
+      - name: Capture guest and sample screens
+        run: |
+          mkdir -p shots
+          "$ANDROID_HOME/emulator/emulator" -avd store -no-snapshot -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -camera-back none -camera-front none > "$RUNNER_TEMP/emulator.log" 2>&1 &
+          trap 'adb emu kill || true' EXIT
+          if ! timeout 300 bash -c 'until adb shell getprop sys.boot_completed 2>/dev/null | grep -q 1; do sleep 3; done'; then
+            tail -40 "$RUNNER_TEMP/emulator.log"
+            exit 1
+          fi
+          adb shell input keyevent 82
+          adb shell wm size 1080x1920
+          adb shell wm density 400
+          adb shell settings put system show_touches 0
+          adb shell settings put global sysui_demo_allowed 1
+          adb shell am broadcast -a com.android.systemui.demo -e command enter
+          adb shell am broadcast -a com.android.systemui.demo -e command clock -e hhmm 0941
+          adb shell am broadcast -a com.android.systemui.demo -e command notifications -e visible false
+          adb install release/apk/release/app-release.apk
+          package=com.hungryapps.illdoit
+          capture() {
+            adb shell am force-stop "$package"
+            adb shell am start -W -a android.intent.action.VIEW -d "illdoit-dev:///$1" "$package"
+            sleep 7
+            adb exec-out screencap -p > "shots/$2.png"
+          }
+          capture '' home
+          capture preview jobs
+          capture 'preview?job=sample0' job-budget
+          capture 'preview?mode=Services' services
+          adb shell input tap 500 950
+          sleep 2
+          adb exec-out screencap -p > shots/service-detail.png
+          capture sign-in sign-in
+          adb shell uiautomator dump /sdcard/signup.xml
+          adb pull /sdcard/signup.xml "$RUNNER_TEMP/signup.xml"
+          python3 - <<'PY'
+          import os, re, subprocess, xml.etree.ElementTree as ET
+          for node in ET.parse(os.environ['RUNNER_TEMP'] + '/signup.xml').iter('node'):
+              if 'Create an account' in (node.get('text', '') + node.get('content-desc', '')):
+                  x, y, right, bottom = map(int, re.findall(r'\d+', node.get('bounds')))
+                  subprocess.run(['adb', 'shell', 'input', 'tap', str((x+right)//2), str((y+bottom)//2)], check=True)
+                  break
+          PY
+          sleep 2
+          adb exec-out screencap -p > shots/profiles.png
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: phone-screenshots
+          path: shots/*.png
+          if-no-files-found: error
+          retention-days: 7
